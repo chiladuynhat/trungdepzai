@@ -498,8 +498,8 @@
     // 1. Parallax night street, city skyline, streetlamp poles, sidewalk & road
     SceneRenderer.drawBackground(ctx, layout, mood, anim.scrollPx, anim.timeSec);
 
-    // 2. Couple layout & calibrated skeletons (closer intimate side-by-side when holding hands!)
-    const spacing = state.holdHands ? layout.coupleSpacing * 0.58 : layout.coupleSpacing * 1.15;
+    // 2. Couple layout & calibrated skeletons (comfortable side-by-side gap so both holding arms & clasp stay clearly visible)
+    const spacing = state.holdHands ? layout.coupleSpacing * 0.82 : layout.coupleSpacing * 1.15;
     const leftX = layout.centerX - spacing * 0.5;
     const rightX = layout.centerX + spacing * 0.5;
 

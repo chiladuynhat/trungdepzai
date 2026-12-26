@@ -205,46 +205,38 @@ window.CoupleWalk.CharacterRenderer = (function () {
 
   // Apply 2-bone IK so trailing character's front hand gently holds leading character's back hand
   function applyHandHoldingIK(trailingSkel, leadingSkel, phase, isWalking) {
-    const swayX = isWalking ? Math.sin(phase) * (trailingSkel.H * 0.018) : 0;
+    const swayX = isWalking ? Math.sin(phase) * (trailingSkel.H * 0.015) : 0;
     const swayY = isWalking ? Math.cos(phase * 2) * (trailingSkel.H * 0.004) : 0;
 
-    // Clasp sits warmly right between their close shoulders at natural hanging wrist height
-    const midX = trailingSkel.shoulderX * 0.44 + leadingSkel.shoulderX * 0.56 + swayX;
-    const trailNaturalY = trailingSkel.shoulderY + (trailingSkel.upperArmLen + trailingSkel.foreArmLen) * 0.90;
-    const leadNaturalY = leadingSkel.shoulderY + (leadingSkel.upperArmLen + leadingSkel.foreArmLen) * 0.90;
-    // Slightly higher toward the shorter partner's wrist so neither arm stretches awkwardly straight
-    const midY = Math.min(trailNaturalY, leadNaturalY) * 0.58 + Math.max(trailNaturalY, leadNaturalY) * 0.42 + swayY;
+    // Clasp sits cleanly in the gap between their shoulders at natural hanging wrist height
+    let targetX = (trailingSkel.shoulderX + leadingSkel.shoulderX) * 0.5 + swayX;
+    const trailReach = (trailingSkel.upperArmLen + trailingSkel.foreArmLen) * 0.95;
+    const leadReach = (leadingSkel.upperArmLen + leadingSkel.foreArmLen) * 0.95;
+    const trailNaturalY = trailingSkel.shoulderY + trailReach * 0.90;
+    const leadNaturalY = leadingSkel.shoulderY + leadReach * 0.90;
+    let targetY = Math.min(trailNaturalY, leadNaturalY) * 0.55 + Math.max(trailNaturalY, leadNaturalY) * 0.45 + swayY;
 
-    // Trailing arm elbow bends gently back (+1); leading arm bends naturally depending on reach
-    const trailIK = solveTwoBoneIK(
-      trailingSkel.shoulderX,
-      trailingSkel.shoulderY,
-      midX,
-      midY,
-      trailingSkel.upperArmLen,
-      trailingSkel.foreArmLen,
-      1
-    );
+    // Project target into the intersection of BOTH arms' comfortable reach circles so wrists always meet cleanly
+    const clampToReach = (sx, sy, maxR) => {
+      const dx = targetX - sx;
+      const dy = targetY - sy;
+      const d = Math.hypot(dx, dy) || 0.0001;
+      if (d > maxR) {
+        targetX = sx + (dx / d) * maxR;
+        targetY = sy + (dy / d) * maxR;
+      }
+    };
+    for (let i = 0; i < 4; i++) {
+      clampToReach(trailingSkel.shoulderX, trailingSkel.shoulderY, trailReach);
+      clampToReach(leadingSkel.shoulderX, leadingSkel.shoulderY, leadReach);
+    }
 
-    const leadBendSign = midX >= leadingSkel.shoulderX - leadingSkel.H * 0.045 ? 1 : -1;
-    const leadIK = solveTwoBoneIK(
-      leadingSkel.shoulderX,
-      leadingSkel.shoulderY,
-      trailIK.ex,
-      trailIK.ey,
-      leadingSkel.upperArmLen,
-      leadingSkel.foreArmLen,
-      leadBendSign
-    );
-
-    const claspX = (trailIK.ex + leadIK.ex) * 0.5;
-    const claspY = (trailIK.ey + leadIK.ey) * 0.5;
-
+    // Both characters face right (+X): natural human elbow ALWAYS bends back (+1), never hyperextended (-1)
     const finalTrail = solveTwoBoneIK(
       trailingSkel.shoulderX,
       trailingSkel.shoulderY,
-      claspX,
-      claspY,
+      targetX,
+      targetY,
       trailingSkel.upperArmLen,
       trailingSkel.foreArmLen,
       1
@@ -252,20 +244,23 @@ window.CoupleWalk.CharacterRenderer = (function () {
     const finalLead = solveTwoBoneIK(
       leadingSkel.shoulderX,
       leadingSkel.shoulderY,
-      claspX,
-      claspY,
+      targetX,
+      targetY,
       leadingSkel.upperArmLen,
       leadingSkel.foreArmLen,
-      leadBendSign
+      1
     );
+
+    const claspX = (finalTrail.ex + finalLead.ex) * 0.5;
+    const claspY = (finalTrail.ey + finalLead.ey) * 0.5;
 
     trailingSkel.armFront = {
       sx: trailingSkel.shoulderX,
       sy: trailingSkel.shoulderY,
       ex: finalTrail.jx,
       ey: finalTrail.jy,
-      wx: finalTrail.ex,
-      wy: finalTrail.ey,
+      wx: claspX,
+      wy: claspY,
       isHolding: true
     };
     leadingSkel.armBack = {
@@ -273,16 +268,16 @@ window.CoupleWalk.CharacterRenderer = (function () {
       sy: leadingSkel.shoulderY,
       ex: finalLead.jx,
       ey: finalLead.jy,
-      wx: finalLead.ex,
-      wy: finalLead.ey,
+      wx: claspX,
+      wy: claspY,
       isHolding: true
     };
 
     return {
       claspX,
       claspY,
-      trailingAngle: Math.atan2(finalTrail.ey - finalTrail.jy, finalTrail.ex - finalTrail.jx),
-      leadingAngle: Math.atan2(finalLead.ey - finalLead.jy, finalLead.ex - finalLead.jx),
+      trailingAngle: Math.atan2(claspY - finalTrail.jy, claspX - finalTrail.jx),
+      leadingAngle: Math.atan2(claspY - finalLead.jy, claspX - finalLead.jx),
       trailingIsBoy: trailingSkel.isBoy
     };
   }
