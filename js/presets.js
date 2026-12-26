@@ -422,7 +422,7 @@ window.CoupleWalk.PRESETS = {
       roadTop: "#111f21",
       roadBottom: "#0a1416",
       grassAccent: "rgba(86, 152, 124, 0.22)",
-      particleType: "park-firefly",
+      particleType: "none",
       rimWarmth: 0.92
     },
     {

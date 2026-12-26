@@ -561,7 +561,9 @@ window.CoupleWalk.SceneRenderer = (function () {
     }
     ctx.restore();
 
-    // Floating particles (warm fireflies / dust / sakura petals)
+    // Floating particles (warm dust / sakura petals / autumn leaves)
+    if (mood.particleType === "none") return;
+
     ctx.save();
     for (let i = 0; i < PARTICLES.length; i++) {
       const p = PARTICLES[i];
@@ -587,17 +589,6 @@ window.CoupleWalk.SceneRenderer = (function () {
         ctx.ellipse(0, 0, p.size * 1.5, p.size * 0.72, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-      } else if (mood.particleType === "park-firefly") {
-        // Softly pulsing golden-mint park fireflies floating near trees & path
-        const pulse = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(timeSec * 2.4 + p.phase));
-        const fy = groundY * 0.35 + (py * 0.62);
-        const fHalo = ctx.createRadialGradient(px, fy, 0.5, px, fy, p.size * 3.4);
-        fHalo.addColorStop(0, `rgba(246, 255, 186, ${(pulse * 0.78).toFixed(3)})`);
-        fHalo.addColorStop(1, "rgba(200, 245, 145, 0)");
-        ctx.fillStyle = fHalo;
-        ctx.beginPath();
-        ctx.arc(px, fy, p.size * 3.4, 0, Math.PI * 2);
-        ctx.fill();
       } else {
         const lampBoost = getLampLightFactor(px, width, scrollPx);
         const alpha = 0.08 + lampBoost * 0.36;
