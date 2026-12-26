@@ -70,11 +70,6 @@
   const playIcon = document.getElementById("playIcon");
   const holdHandsBtn = document.getElementById("holdHandsBtn");
 
-  const bgmAudio = document.getElementById("bgmAudio");
-  const musicToggleBtn = document.getElementById("musicToggleBtn");
-  const musicIconOff = musicToggleBtn.querySelector(".music-icon-off");
-  const musicBars = musicToggleBtn.querySelector(".music-bars");
-
   const boyCapToggle = document.getElementById("boyCapToggle");
   const boyBeanieToggle = document.getElementById("boyBeanieToggle");
   const boyBagToggle = document.getElementById("boyBagToggle");
@@ -119,48 +114,6 @@
     pauseIcon.classList.toggle("hidden", !state.isPlaying);
     playIcon.classList.toggle("hidden", state.isPlaying);
     playPauseBtn.setAttribute("aria-label", state.isPlaying ? "Tạm dừng" : "Tiếp tục");
-  }
-
-  function syncMusicUI() {
-    const isPlaying = bgmAudio && !bgmAudio.paused;
-    const isWaiting = !isPlaying && !window.__bgmUserMuted && Boolean(window.__bgmNeedsUnlock);
-    musicToggleBtn.classList.toggle("active", isPlaying);
-    musicToggleBtn.classList.toggle("waiting", isWaiting);
-    musicToggleBtn.setAttribute("aria-pressed", String(isPlaying));
-    musicIconOff.classList.toggle("hidden", isPlaying);
-    musicBars.classList.toggle("hidden", !isPlaying);
-  }
-
-  function initBackgroundMusic() {
-    if (!bgmAudio) return;
-    bgmAudio.volume = 0.65;
-    window.__syncMusicUI = syncMusicUI;
-
-    bgmAudio.addEventListener("play", syncMusicUI);
-    bgmAudio.addEventListener("pause", syncMusicUI);
-    bgmAudio.addEventListener("ended", syncMusicUI);
-
-    musicToggleBtn.addEventListener("click", () => {
-      if (bgmAudio.paused) {
-        window.__bgmUserMuted = false;
-        window.__bgmNeedsUnlock = false;
-        bgmAudio.play().catch(() => {});
-      } else {
-        window.__bgmUserMuted = true;
-        window.__bgmNeedsUnlock = false;
-        bgmAudio.pause();
-      }
-      syncMusicUI();
-    });
-
-    if (bgmAudio.paused && !window.__bgmUserMuted && !window.__bgmNeedsUnlock) {
-      bgmAudio.play().catch(() => {
-        window.__bgmNeedsUnlock = true;
-        syncMusicUI();
-      });
-    }
-
-    syncMusicUI();
   }
 
   function syncNameInputWidth(input) {
@@ -617,6 +570,5 @@
   resizeCanvas();
   bindEvents();
   syncAllControlsFromState();
-  initBackgroundMusic();
   requestAnimationFrame(frame);
 })();

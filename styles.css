@@ -78,7 +78,7 @@ body {
   right: 14px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   z-index: 4;
   pointer-events: none;
@@ -148,59 +148,6 @@ body {
 
 .icon-pill-btn.active svg {
   fill: rgba(246, 168, 190, 0.45);
-}
-
-.music-btn.active {
-  background: rgba(132, 186, 246, 0.2);
-  border-color: rgba(132, 186, 246, 0.5);
-  color: #e4f1ff;
-}
-
-.music-btn.waiting {
-  border-color: rgba(132, 186, 246, 0.45);
-  animation: musicWaitingPulse 1.8s ease-in-out infinite;
-}
-
-@keyframes musicWaitingPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(132, 186, 246, 0.35); }
-  50% { box-shadow: 0 0 0 5px rgba(132, 186, 246, 0); }
-}
-
-.music-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 13px;
-  width: 14px;
-  justify-content: center;
-}
-
-.music-bars i {
-  display: block;
-  width: 2.5px;
-  border-radius: 2px;
-  background: var(--accent-sky);
-  animation: musicBarBounce 0.9s ease-in-out infinite;
-}
-
-.music-bars i:nth-child(1) {
-  height: 6px;
-  animation-delay: 0s;
-}
-
-.music-bars i:nth-child(2) {
-  height: 12px;
-  animation-delay: 0.2s;
-}
-
-.music-bars i:nth-child(3) {
-  height: 8px;
-  animation-delay: 0.4s;
-}
-
-@keyframes musicBarBounce {
-  0%, 100% { transform: scaleY(0.45); }
-  50% { transform: scaleY(1); }
 }
 
 .hidden {

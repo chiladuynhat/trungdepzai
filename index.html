@@ -17,21 +17,17 @@
       var a = document.getElementById("bgmAudio");
       if (!a) return;
       a.volume = 0.65;
-      window.__bgmNeedsUnlock = false;
-      window.__bgmUserMuted = false;
 
       function clearUnlock() {
-        window.__bgmNeedsUnlock = false;
         window.removeEventListener("pointerdown", unlock, true);
         window.removeEventListener("touchstart", unlock, true);
         window.removeEventListener("click", unlock, true);
         window.removeEventListener("keydown", unlock, true);
+        window.removeEventListener("input", unlock, true);
       }
 
-      function unlock(e) {
-        var btn = document.getElementById("musicToggleBtn");
-        if (btn && btn.contains(e.target)) return;
-        if (window.__bgmUserMuted || !a.paused) {
+      function unlock() {
+        if (!a.paused) {
           clearUnlock();
           return;
         }
@@ -42,12 +38,11 @@
       var p = a.play();
       if (p && p.catch) {
         p.catch(function () {
-          window.__bgmNeedsUnlock = true;
-          if (window.__syncMusicUI) window.__syncMusicUI();
           window.addEventListener("pointerdown", unlock, { capture: true, passive: true });
           window.addEventListener("touchstart", unlock, { capture: true, passive: true });
           window.addEventListener("click", unlock, { capture: true, passive: true });
           window.addEventListener("keydown", unlock, true);
+          window.addEventListener("input", unlock, true);
         });
       }
     })();
@@ -59,17 +54,6 @@
 
       <!-- Top floating action controls -->
       <div class="stage-overlay-top">
-        <button id="musicToggleBtn" class="circle-icon-btn music-btn" type="button" title="Bật / Tắt nhạc nền" aria-label="Bật / Tắt nhạc nền" aria-pressed="false">
-          <svg class="music-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 18V5l12-2v13"/>
-            <circle cx="6" cy="18" r="3"/>
-            <circle cx="18" cy="16" r="3"/>
-          </svg>
-          <span class="music-bars hidden" aria-hidden="true">
-            <i></i><i></i><i></i>
-          </span>
-        </button>
-
         <div class="stage-overlay-right">
           <button id="holdHandsBtn" class="icon-pill-btn active" type="button" title="Nắm tay nhau" aria-pressed="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
