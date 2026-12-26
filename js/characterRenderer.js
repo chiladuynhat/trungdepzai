@@ -205,16 +205,17 @@ window.CoupleWalk.CharacterRenderer = (function () {
 
   // Apply 2-bone IK so trailing character's front hand gently holds leading character's back hand
   function applyHandHoldingIK(trailingSkel, leadingSkel, phase, isWalking) {
-    const swayX = isWalking ? Math.sin(phase) * (trailingSkel.H * 0.015) : 0;
-    const swayY = isWalking ? Math.cos(phase * 2) * (trailingSkel.H * 0.004) : 0;
+    const swayX = isWalking ? Math.sin(phase) * (trailingSkel.H * 0.012) : 0;
+    const swayY = isWalking ? Math.cos(phase * 2) * (trailingSkel.H * 0.003) : 0;
 
-    // Clasp sits cleanly in the open gap between their shoulders, slightly elevated so arms extend clearly away from torso & bag
-    let targetX = (trailingSkel.shoulderX + leadingSkel.shoulderX) * 0.5 + swayX;
-    const trailReach = (trailingSkel.upperArmLen + trailingSkel.foreArmLen) * 0.95;
-    const leadReach = (leadingSkel.upperArmLen + leadingSkel.foreArmLen) * 0.95;
-    const trailNaturalY = trailingSkel.shoulderY + trailReach * 0.80;
-    const leadNaturalY = leadingSkel.shoulderY + leadReach * 0.80;
-    let targetY = Math.min(trailNaturalY, leadNaturalY) * 0.55 + Math.max(trailNaturalY, leadNaturalY) * 0.45 + swayY;
+    // Place clasp close to leading partner's side so leading arm hangs naturally down (no awkward backward elbow twist!)
+    // Leading partner's torso/coat naturally occludes the clasp in true 2.5D depth when wearing long coats.
+    let targetX = trailingSkel.shoulderX * 0.34 + leadingSkel.shoulderX * 0.66 + swayX;
+    const trailReach = (trailingSkel.upperArmLen + trailingSkel.foreArmLen) * 0.96;
+    const leadReach = (leadingSkel.upperArmLen + leadingSkel.foreArmLen) * 0.96;
+    const trailNaturalY = trailingSkel.shoulderY + trailReach * 0.92;
+    const leadNaturalY = leadingSkel.shoulderY + leadReach * 0.92;
+    let targetY = Math.min(trailNaturalY, leadNaturalY) * 0.58 + Math.max(trailNaturalY, leadNaturalY) * 0.42 + swayY;
 
     // Project target into the intersection of BOTH arms' comfortable reach circles so wrists always meet cleanly
     const clampToReach = (sx, sy, maxR) => {
