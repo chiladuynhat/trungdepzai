@@ -137,6 +137,49 @@ body {
   fill: rgba(246, 168, 190, 0.45);
 }
 
+.music-btn.active {
+  background: rgba(132, 186, 246, 0.18);
+  border-color: rgba(132, 186, 246, 0.48);
+  color: #e4f1ff;
+}
+
+.music-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 13px;
+  width: 14px;
+  justify-content: center;
+}
+
+.music-bars i {
+  display: block;
+  width: 2.5px;
+  border-radius: 2px;
+  background: var(--accent-sky);
+  animation: musicBarBounce 0.9s ease-in-out infinite;
+}
+
+.music-bars i:nth-child(1) {
+  height: 6px;
+  animation-delay: 0s;
+}
+
+.music-bars i:nth-child(2) {
+  height: 12px;
+  animation-delay: 0.2s;
+}
+
+.music-bars i:nth-child(3) {
+  height: 8px;
+  animation-delay: 0.4s;
+}
+
+@keyframes musicBarBounce {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+
 .hidden {
   display: none;
 }

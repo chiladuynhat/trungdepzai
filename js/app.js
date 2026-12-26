@@ -70,6 +70,12 @@
   const playIcon = document.getElementById("playIcon");
   const holdHandsBtn = document.getElementById("holdHandsBtn");
 
+  const bgmAudio = document.getElementById("bgmAudio");
+  const musicToggleBtn = document.getElementById("musicToggleBtn");
+  const musicIconOff = musicToggleBtn.querySelector(".music-icon-off");
+  const musicBars = musicToggleBtn.querySelector(".music-bars");
+  let musicUserMuted = false;
+
   const boyCapToggle = document.getElementById("boyCapToggle");
   const boyBeanieToggle = document.getElementById("boyBeanieToggle");
   const boyBagToggle = document.getElementById("boyBagToggle");
@@ -114,6 +120,54 @@
     pauseIcon.classList.toggle("hidden", !state.isPlaying);
     playIcon.classList.toggle("hidden", state.isPlaying);
     playPauseBtn.setAttribute("aria-label", state.isPlaying ? "Tạm dừng" : "Tiếp tục");
+  }
+
+  function syncMusicUI() {
+    const isPlaying = bgmAudio && !bgmAudio.paused;
+    musicToggleBtn.classList.toggle("active", isPlaying);
+    musicToggleBtn.setAttribute("aria-pressed", String(isPlaying));
+    musicIconOff.classList.toggle("hidden", isPlaying);
+    musicBars.classList.toggle("hidden", !isPlaying);
+  }
+
+  function initBackgroundMusic() {
+    if (!bgmAudio) return;
+    bgmAudio.volume = 0.65;
+
+    bgmAudio.addEventListener("play", syncMusicUI);
+    bgmAudio.addEventListener("pause", syncMusicUI);
+    bgmAudio.addEventListener("ended", syncMusicUI);
+
+    musicToggleBtn.addEventListener("click", () => {
+      if (bgmAudio.paused) {
+        musicUserMuted = false;
+        bgmAudio.play().catch(() => {});
+      } else {
+        musicUserMuted = true;
+        bgmAudio.pause();
+      }
+    });
+
+    const unlockOnFirstGesture = (e) => {
+      if (musicToggleBtn.contains(e.target)) return;
+      if (musicUserMuted || !bgmAudio.paused) {
+        cleanupUnlock();
+        return;
+      }
+      bgmAudio.play().then(cleanupUnlock).catch(() => {});
+    };
+
+    const cleanupUnlock = () => {
+      window.removeEventListener("pointerdown", unlockOnFirstGesture, true);
+      window.removeEventListener("keydown", unlockOnFirstGesture, true);
+    };
+
+    bgmAudio.play().catch(() => {
+      window.addEventListener("pointerdown", unlockOnFirstGesture, true);
+      window.addEventListener("keydown", unlockOnFirstGesture, true);
+    });
+
+    syncMusicUI();
   }
 
   function syncNameInputWidth(input) {
@@ -570,5 +624,6 @@
   resizeCanvas();
   bindEvents();
   syncAllControlsFromState();
+  initBackgroundMusic();
   requestAnimationFrame(frame);
 })();
