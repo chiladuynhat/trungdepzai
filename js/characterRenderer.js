@@ -136,9 +136,9 @@ window.CoupleWalk.CharacterRenderer = (function () {
     // Proud, upright, confident walking posture (zero forward hunch/slouch!)
     const lean = Math.sin(phase * 2 - 0.35) * 0.004 * blend;
     const headLagBob = Math.sin(phase * 2 - 0.55) * (H * 0.0024) * blend;
-    const headH = H * (isBoy ? 0.132 : 0.140);
-    const headW = headH * (isBoy ? 0.88 : 0.89);
-    const neckLen = H * (isBoy ? 0.036 : 0.038);
+    const headH = H * (isBoy ? 0.122 : 0.128);
+    const headW = headH * (isBoy ? 0.96 : 0.97);
+    const neckLen = H * (isBoy ? 0.028 : 0.030);
 
     const headTopY = groundY - H - walkBob + headLagBob;
     const headCenterY = headTopY + headH * 0.56;
