@@ -203,86 +203,65 @@ window.CoupleWalk.CharacterRenderer = (function () {
     };
   }
 
-  // Apply 2-bone IK so trailing character's front hand gently holds leading character's back hand
+  // Apply straight, relaxed V-shape hand-holding pose (both arms extend smoothly downward \ / to meet cleanly between the couple)
   function applyHandHoldingIK(trailingSkel, leadingSkel, phase, isWalking) {
-    const swayX = isWalking ? Math.sin(phase) * (trailingSkel.H * 0.018) : 0;
+    const swayX = isWalking ? Math.sin(phase) * (trailingSkel.H * 0.014) : 0;
     const swayY = isWalking ? Math.cos(phase * 2) * (trailingSkel.H * 0.004) : 0;
 
-    // Clasp sits warmly right between their close shoulders at natural hanging wrist height
-    const midX = trailingSkel.shoulderX * 0.44 + leadingSkel.shoulderX * 0.56 + swayX;
-    const trailNaturalY = trailingSkel.shoulderY + (trailingSkel.upperArmLen + trailingSkel.foreArmLen) * 0.90;
-    const leadNaturalY = leadingSkel.shoulderY + (leadingSkel.upperArmLen + leadingSkel.foreArmLen) * 0.90;
-    // Slightly higher toward the shorter partner's wrist so neither arm stretches awkwardly straight
-    const midY = Math.min(trailNaturalY, leadNaturalY) * 0.58 + Math.max(trailNaturalY, leadNaturalY) * 0.42 + swayY;
+    const trailMax = trailingSkel.upperArmLen + trailingSkel.foreArmLen;
+    const leadMax = leadingSkel.upperArmLen + leadingSkel.foreArmLen;
 
-    // Trailing arm elbow bends gently back (+1); leading arm bends naturally depending on reach
-    const trailIK = solveTwoBoneIK(
+    // Clasp sits right in the middle gap below both shoulders so arms form a clean, natural V-shape
+    let claspX = (trailingSkel.shoulderX + leadingSkel.shoulderX) * 0.5 + swayX;
+    let claspY = Math.min(trailingSkel.shoulderY + trailMax * 0.94, leadingSkel.shoulderY + leadMax * 0.94) + swayY;
+
+    // Ensure neither arm ever over-stretches past its real length
+    const clampToReach = (sx, sy, maxR) => {
+      const dx = claspX - sx;
+      const dy = claspY - sy;
+      const d = Math.hypot(dx, dy) || 0.0001;
+      if (d > maxR) {
+        claspX = sx + (dx / d) * maxR;
+        claspY = sy + (dy / d) * maxR;
+      }
+    };
+    for (let i = 0; i < 6; i++) {
+      clampToReach(trailingSkel.shoulderX, trailingSkel.shoulderY, trailMax * 0.98);
+      clampToReach(leadingSkel.shoulderX, leadingSkel.shoulderY, leadMax * 0.98);
+    }
+
+    // Almost-straight relaxed elbows (tiny natural downward drape, NEVER bent upward/backward)
+    const makeRelaxedArm = (sx, sy, l1, l2) => {
+      const t = l1 / (l1 + l2);
+      return {
+        sx,
+        sy,
+        ex: sx + (claspX - sx) * t,
+        ey: sy + (claspY - sy) * t + (l1 + l2) * 0.015,
+        wx: claspX,
+        wy: claspY,
+        isHolding: true
+      };
+    };
+
+    trailingSkel.armFront = makeRelaxedArm(
       trailingSkel.shoulderX,
       trailingSkel.shoulderY,
-      midX,
-      midY,
       trailingSkel.upperArmLen,
-      trailingSkel.foreArmLen,
-      1
+      trailingSkel.foreArmLen
     );
-
-    const leadBendSign = midX >= leadingSkel.shoulderX - leadingSkel.H * 0.045 ? 1 : -1;
-    const leadIK = solveTwoBoneIK(
+    leadingSkel.armBack = makeRelaxedArm(
       leadingSkel.shoulderX,
       leadingSkel.shoulderY,
-      trailIK.ex,
-      trailIK.ey,
       leadingSkel.upperArmLen,
-      leadingSkel.foreArmLen,
-      leadBendSign
+      leadingSkel.foreArmLen
     );
-
-    const claspX = (trailIK.ex + leadIK.ex) * 0.5;
-    const claspY = (trailIK.ey + leadIK.ey) * 0.5;
-
-    const finalTrail = solveTwoBoneIK(
-      trailingSkel.shoulderX,
-      trailingSkel.shoulderY,
-      claspX,
-      claspY,
-      trailingSkel.upperArmLen,
-      trailingSkel.foreArmLen,
-      1
-    );
-    const finalLead = solveTwoBoneIK(
-      leadingSkel.shoulderX,
-      leadingSkel.shoulderY,
-      claspX,
-      claspY,
-      leadingSkel.upperArmLen,
-      leadingSkel.foreArmLen,
-      leadBendSign
-    );
-
-    trailingSkel.armFront = {
-      sx: trailingSkel.shoulderX,
-      sy: trailingSkel.shoulderY,
-      ex: finalTrail.jx,
-      ey: finalTrail.jy,
-      wx: finalTrail.ex,
-      wy: finalTrail.ey,
-      isHolding: true
-    };
-    leadingSkel.armBack = {
-      sx: leadingSkel.shoulderX,
-      sy: leadingSkel.shoulderY,
-      ex: finalLead.jx,
-      ey: finalLead.jy,
-      wx: finalLead.ex,
-      wy: finalLead.ey,
-      isHolding: true
-    };
 
     return {
       claspX,
       claspY,
-      trailingAngle: Math.atan2(finalTrail.ey - finalTrail.jy, finalTrail.ex - finalTrail.jx),
-      leadingAngle: Math.atan2(finalLead.ey - finalLead.jy, finalLead.ex - finalLead.jx),
+      trailingAngle: Math.atan2(claspY - trailingSkel.armFront.ey, claspX - trailingSkel.armFront.ex),
+      leadingAngle: Math.atan2(claspY - leadingSkel.armBack.ey, claspX - leadingSkel.armBack.ex),
       trailingIsBoy: trailingSkel.isBoy
     };
   }

@@ -498,16 +498,19 @@
     // 1. Parallax night street, city skyline, streetlamp poles, sidewalk & road
     SceneRenderer.drawBackground(ctx, layout, mood, anim.scrollPx, anim.timeSec);
 
-    // 2. Couple layout & calibrated skeletons (closer intimate side-by-side when holding hands!)
-    const spacing = state.holdHands ? layout.coupleSpacing * 0.58 : layout.coupleSpacing * 1.15;
+    // 2. Couple layout & calibrated skeletons (wide enough when holding hands for a clean natural V-shape clasp between them)
+    const boyHeightPx = anim.boyCm * layout.pxPerCm;
+    const girlHeightPx = anim.girlCm * layout.pxPerCm;
+    const boyReach = boyHeightPx * 0.324;
+    const girlReach = girlHeightPx * 0.308;
+    const spacing = state.holdHands
+      ? (boyReach + girlReach) * 0.54
+      : Math.max(layout.coupleSpacing * 1.15, (boyReach + girlReach) * 0.62);
     const leftX = layout.centerX - spacing * 0.5;
     const rightX = layout.centerX + spacing * 0.5;
 
     const boyX = state.swapOrder ? rightX : leftX;
     const girlX = state.swapOrder ? leftX : rightX;
-
-    const boyHeightPx = anim.boyCm * layout.pxPerCm;
-    const girlHeightPx = anim.girlCm * layout.pxPerCm;
 
     // Slight phase offset between boy & girl steps for organic couple rhythm
     const boySkel = CharacterRenderer.buildSkeleton({
