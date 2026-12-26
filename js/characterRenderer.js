@@ -208,12 +208,12 @@ window.CoupleWalk.CharacterRenderer = (function () {
     const swayX = isWalking ? Math.sin(phase) * (trailingSkel.H * 0.015) : 0;
     const swayY = isWalking ? Math.cos(phase * 2) * (trailingSkel.H * 0.004) : 0;
 
-    // Clasp sits cleanly in the gap between their shoulders at natural hanging wrist height
+    // Clasp sits cleanly in the open gap between their shoulders, slightly elevated so arms extend clearly away from torso & bag
     let targetX = (trailingSkel.shoulderX + leadingSkel.shoulderX) * 0.5 + swayX;
     const trailReach = (trailingSkel.upperArmLen + trailingSkel.foreArmLen) * 0.95;
     const leadReach = (leadingSkel.upperArmLen + leadingSkel.foreArmLen) * 0.95;
-    const trailNaturalY = trailingSkel.shoulderY + trailReach * 0.90;
-    const leadNaturalY = leadingSkel.shoulderY + leadReach * 0.90;
+    const trailNaturalY = trailingSkel.shoulderY + trailReach * 0.80;
+    const leadNaturalY = leadingSkel.shoulderY + leadReach * 0.80;
     let targetY = Math.min(trailNaturalY, leadNaturalY) * 0.55 + Math.max(trailNaturalY, leadNaturalY) * 0.45 + swayY;
 
     // Project target into the intersection of BOTH arms' comfortable reach circles so wrists always meet cleanly
@@ -944,20 +944,25 @@ window.CoupleWalk.CharacterRenderer = (function () {
     const { H, isBoy, shoulderX, shoulderY, hipX, hipY, phase } = skel;
     const bagSway = Math.sin(phase) * (H * 0.008);
 
-    // Diagonal strap across torso
+    // Diagonal strap across torso aligned cleanly to bag top
     ctx.save();
     ctx.strokeStyle = outfit.bagStrap;
     ctx.lineWidth = Math.max(1.8, H * (isBoy ? 0.012 : 0.0075));
     ctx.beginPath();
     ctx.moveTo(shoulderX + H * 0.02, shoulderY - H * 0.012);
-    ctx.quadraticCurveTo(shoulderX - H * 0.015, (shoulderY + hipY) * 0.5, hipX - H * 0.042 + bagSway, hipY - H * 0.02);
+    ctx.quadraticCurveTo(
+      shoulderX - H * (isBoy ? 0.004 : 0.012),
+      (shoulderY + hipY) * 0.5,
+      hipX - H * (isBoy ? 0.016 : 0.036) + bagSway,
+      hipY - H * 0.02
+    );
     ctx.stroke();
 
-    // Structured bag body resting cleanly on hip
-    const bw = H * (isBoy ? 0.072 : 0.056);
-    const bh = H * (isBoy ? 0.078 : 0.048);
-    const bx = hipX - H * 0.052 - bw * 0.4 + bagSway;
-    const by = hipY - bh * 0.45;
+    // Structured bag body resting cleanly on outer hip (doesn't jut behind torso into the hand-holding gap)
+    const bw = H * (isBoy ? 0.068 : 0.056);
+    const bh = H * (isBoy ? 0.074 : 0.048);
+    const bx = hipX - H * (isBoy ? 0.022 : 0.042) - bw * 0.4 + bagSway;
+    const by = hipY - bh * 0.42;
 
     ctx.fillStyle = outfit.bagColor;
     ctx.shadowColor = "rgba(0, 0, 0, 0.25)";

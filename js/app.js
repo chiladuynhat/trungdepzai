@@ -498,14 +498,14 @@
     // 1. Parallax night street, city skyline, streetlamp poles, sidewalk & road
     SceneRenderer.drawBackground(ctx, layout, mood, anim.scrollPx, anim.timeSec);
 
-    // 2. Couple layout & calibrated skeletons (clean gap between torsos so both holding arms & clasp never clip coat/bag)
+    // 2. Couple layout & calibrated skeletons (open gap so both arms extend clearly away from torso & bag)
     const boyHeightPx = anim.boyCm * layout.pxPerCm;
     const girlHeightPx = anim.girlCm * layout.pxPerCm;
     const minArmReach = Math.min(boyHeightPx * 0.324, girlHeightPx * 0.308);
-    const bodyClearance = Math.max(boyHeightPx, girlHeightPx) * 0.30;
+    const bodyClearance = Math.max(boyHeightPx, girlHeightPx) * 0.35;
     const spacing = state.holdHands
-      ? Math.min(minArmReach * 1.15, Math.max(layout.coupleSpacing * 1.12, bodyClearance))
-      : Math.max(layout.coupleSpacing * 1.32, Math.max(boyHeightPx, girlHeightPx) * 0.34);
+      ? Math.min(minArmReach * 1.32, Math.max(layout.coupleSpacing * 1.24, bodyClearance))
+      : Math.max(layout.coupleSpacing * 1.38, Math.max(boyHeightPx, girlHeightPx) * 0.37);
     const leftX = layout.centerX - spacing * 0.5;
     const rightX = layout.centerX + spacing * 0.5;
 
