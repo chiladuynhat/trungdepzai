@@ -94,29 +94,6 @@ body {
   gap: 8px;
 }
 
-.circle-icon-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(29, 34, 46, 0.78);
-  backdrop-filter: blur(10px);
-  color: var(--text-primary);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-}
-
-.circle-icon-btn:hover {
-  background: rgba(45, 52, 68, 0.9);
-  border-color: rgba(255, 255, 255, 0.25);
-}
-
-.circle-icon-btn:active {
-  transform: scale(0.95);
-}
-
 .icon-pill-btn {
   height: 38px;
   padding: 0 13px;

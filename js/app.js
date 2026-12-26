@@ -65,9 +65,6 @@
   const girlNameInput = document.getElementById("girlNameInput");
   const boyNameInput = document.getElementById("boyNameInput");
 
-  const playPauseBtn = document.getElementById("playPauseBtn");
-  const pauseIcon = document.getElementById("pauseIcon");
-  const playIcon = document.getElementById("playIcon");
   const holdHandsBtn = document.getElementById("holdHandsBtn");
 
   const boyCapToggle = document.getElementById("boyCapToggle");
@@ -110,12 +107,6 @@
     input.style.background = `linear-gradient(to right, #84baf6 0%, #84baf6 ${pct}%, #2f3747 ${pct}%, #2f3747 100%)`;
   }
 
-  function syncPlayPauseUI() {
-    pauseIcon.classList.toggle("hidden", !state.isPlaying);
-    playIcon.classList.toggle("hidden", state.isPlaying);
-    playPauseBtn.setAttribute("aria-label", state.isPlaying ? "Tạm dừng" : "Tiếp tục");
-  }
-
   function syncNameInputWidth(input) {
     const len = Math.max(3, (input.value || "").length);
     input.style.width = `${len + 1.2}ch`;
@@ -133,7 +124,6 @@
 
     updateSliderTrack(girlSlider);
     updateSliderTrack(boySlider);
-    syncPlayPauseUI();
 
     holdHandsBtn.classList.toggle("active", state.holdHands);
     holdHandsBtn.setAttribute("aria-pressed", String(state.holdHands));
@@ -252,14 +242,8 @@
       syncNameInputWidth(boyNameInput);
     });
 
-    playPauseBtn.addEventListener("click", () => {
-      state.isPlaying = !state.isPlaying;
-      syncPlayPauseUI();
-    });
-
     canvas.addEventListener("click", () => {
       state.isPlaying = !state.isPlaying;
-      syncPlayPauseUI();
     });
 
     holdHandsBtn.addEventListener("click", () => {
@@ -404,7 +388,6 @@
       if (e.code === "Space" && document.activeElement.tagName !== "INPUT") {
         e.preventDefault();
         state.isPlaying = !state.isPlaying;
-        syncPlayPauseUI();
       }
     });
 
