@@ -1013,190 +1013,198 @@ window.CoupleWalk.CharacterRenderer = (function () {
       drawBoyBackHair(ctx, skel, hairColor, hairStyle, hairBounce);
     }
 
-    // 2. Straight upright sculpted neck aligned directly over shoulders (zero hunch or jaw gap!)
-    const neckW = headW * (isBoy ? 0.35 : 0.29);
+    // 2. Slender, graceful anime neck + crisp triangular cel-shaded chin shadow
+    const neckW = headW * (isBoy ? 0.31 : 0.24);
     ctx.fillStyle = skinBase;
     ctx.beginPath();
     ctx.moveTo(cx - neckW * 0.56, cy + headH * 0.08);
-    ctx.lineTo(cx + neckW * 0.50, cy + headH * 0.14);
-    ctx.lineTo(shoulderX + neckW * 0.48, shoulderY + H * 0.012);
+    ctx.lineTo(cx + neckW * 0.46, cy + headH * 0.14);
+    ctx.quadraticCurveTo(cx + neckW * 0.40, (cy + headH * 0.25 + shoulderY) * 0.5, shoulderX + neckW * 0.46, shoulderY + H * 0.012);
     ctx.lineTo(shoulderX - neckW * 0.56, shoulderY + H * 0.012);
+    ctx.quadraticCurveTo(cx - neckW * 0.52, (cy + headH * 0.25 + shoulderY) * 0.5, cx - neckW * 0.56, cy + headH * 0.08);
     ctx.closePath();
     ctx.fill();
 
-    // Soft cast shadow tucked delicately right beneath chin onto neck
+    // Crisp anime triangular cast shadow directly under jawline onto upper neck
     ctx.fillStyle = skinShadow;
     ctx.beginPath();
-    ctx.moveTo(cx - neckW * 0.44, cy + headH * 0.24);
-    ctx.lineTo(cx + neckW * 0.46, cy + headH * 0.24);
-    ctx.lineTo(cx + neckW * 0.40, cy + headH * 0.44);
-    ctx.quadraticCurveTo(cx - neckW * 0.04, cy + headH * 0.42, cx - neckW * 0.46, cy + headH * 0.46);
+    ctx.moveTo(cx - neckW * 0.48, cy + headH * 0.18);
+    ctx.lineTo(cx + neckW * 0.46, cy + headH * 0.22);
+    ctx.lineTo(cx + neckW * 0.43, cy + headH * 0.36);
+    ctx.quadraticCurveTo(cx + neckW * 0.05, cy + headH * 0.33, cx - neckW * 0.48, cy + headH * 0.29);
     ctx.closePath();
     ctx.fill();
 
-    // 3. Sculpted Side-Profile Head & Facial Contour (facing right +X)
+    // 3. Sculpted Manhwa / Anime Side-Profile Head, Refined Nose, Petite Lips & Sharp Upward V-Jawline
     const rX = headW * 0.5;
     const rY = headH * 0.5;
 
+    const traceFrontProfile = (pathCtx) => {
+      if (isBoy) {
+        // Forehead down to subtle brow-nasion dip
+        pathCtx.bezierCurveTo(
+          cx + rX * 0.72, cy - rY * 0.96,
+          cx + rX * 0.88, cy - rY * 0.46,
+          cx + rX * 0.84, cy - rY * 0.06
+        );
+        // Chiseled straight handsome nose bridge & crisp refined tip
+        pathCtx.lineTo(cx + rX * 1.05, cy + rY * 0.16);
+        pathCtx.quadraticCurveTo(cx + rX * 1.07, cy + rY * 0.21, cx + rX * 0.89, cy + rY * 0.24);
+        // Short clean philtrum & upper lip
+        pathCtx.lineTo(cx + rX * 0.92, cy + rY * 0.33);
+        // Subtle mouth indent & lower lip
+        pathCtx.lineTo(cx + rX * 0.86, cy + rY * 0.365);
+        pathCtx.quadraticCurveTo(cx + rX * 0.90, cy + rY * 0.41, cx + rX * 0.84, cy + rY * 0.46);
+        // Sculpted tapered masculine chin (no round potato bulge!) & sharp upward jawline
+        pathCtx.quadraticCurveTo(cx + rX * 0.85, cy + rY * 0.60, cx + rX * 0.73, cy + rY * 0.65);
+        pathCtx.quadraticCurveTo(cx + rX * 0.34, cy + rY * 0.60, cx - rX * 0.04, cy + rY * 0.40);
+      } else {
+        // Soft graceful forehead down to delicate nose root
+        pathCtx.bezierCurveTo(
+          cx + rX * 0.70, cy - rY * 0.95,
+          cx + rX * 0.85, cy - rY * 0.44,
+          cx + rX * 0.81, cy - rY * 0.04
+        );
+        // Petite, dainty slightly upturned anime heroine nose
+        pathCtx.quadraticCurveTo(cx + rX * 0.87, cy + rY * 0.06, cx + rX * 0.99, cy + rY * 0.16);
+        pathCtx.quadraticCurveTo(cx + rX * 1.00, cy + rY * 0.21, cx + rX * 0.85, cy + rY * 0.24);
+        // Delicate upper lip, tiny mouth tuck & soft lower lip
+        pathCtx.quadraticCurveTo(cx + rX * 0.89, cy + rY * 0.29, cx + rX * 0.88, cy + rY * 0.33);
+        pathCtx.lineTo(cx + rX * 0.82, cy + rY * 0.36);
+        pathCtx.quadraticCurveTo(cx + rX * 0.86, cy + rY * 0.40, cx + rX * 0.80, cy + rY * 0.45);
+        // Petite V-line chin & graceful upward feminine jawline
+        pathCtx.quadraticCurveTo(cx + rX * 0.80, cy + rY * 0.57, cx + rX * 0.67, cy + rY * 0.62);
+        pathCtx.quadraticCurveTo(cx + rX * 0.30, cy + rY * 0.57, cx - rX * 0.05, cy + rY * 0.36);
+      }
+    };
+
     ctx.fillStyle = skinBase;
     ctx.beginPath();
-    // Start at top-back of skull
-    ctx.moveTo(cx - rX * 0.1, cy - rY * 1.02);
-    // Forehead curve down to brow bridge
+    ctx.moveTo(cx - rX * 0.10, cy - rY * 1.00);
+    traceFrontProfile(ctx);
+    // Back of cranium curving smoothly up to crown
     ctx.bezierCurveTo(
-      cx + rX * 0.78, cy - rY * 0.98,
-      cx + rX * 0.94, cy - rY * 0.48,
-      cx + rX * 0.92, cy - rY * 0.12
-    );
-    // Refined nose bridge & tip
-    if (isBoy) {
-      // Clean straight handsome anime nose bridge (refined tip)
-      ctx.lineTo(cx + rX * 1.11, cy + rY * 0.15);
-      ctx.quadraticCurveTo(cx + rX * 1.12, cy + rY * 0.22, cx + rX * 0.94, cy + rY * 0.25);
-      // Upper lip & subtle smile
-      ctx.lineTo(cx + rX * 0.97, cy + rY * 0.34);
-      ctx.quadraticCurveTo(cx + rX * 0.90, cy + rY * 0.41, cx + rX * 0.94, cy + rY * 0.47);
-      // Clean masculine chin & sharp jawline
-      ctx.quadraticCurveTo(cx + rX * 0.93, cy + rY * 0.70, cx + rX * 0.72, cy + rY * 0.76);
-      ctx.quadraticCurveTo(cx + rX * 0.22, cy + rY * 0.78, cx - rX * 0.14, cy + rY * 0.46);
-    } else {
-      // Sweet petite anime heroine nose, delicate rosy lips & dainty rounded chin
-      ctx.quadraticCurveTo(cx + rX * 0.95, cy + rY * 0.06, cx + rX * 1.05, cy + rY * 0.17);
-      ctx.quadraticCurveTo(cx + rX * 1.04, cy + rY * 0.23, cx + rX * 0.92, cy + rY * 0.26);
-      // Soft delicate lips with cute smile contour
-      ctx.quadraticCurveTo(cx + rX * 0.96, cy + rY * 0.33, cx + rX * 0.90, cy + rY * 0.39);
-      ctx.quadraticCurveTo(cx + rX * 0.94, cy + rY * 0.45, cx + rX * 0.89, cy + rY * 0.50);
-      // Petite soft chin & graceful feminine jawline
-      ctx.quadraticCurveTo(cx + rX * 0.85, cy + rY * 0.68, cx + rX * 0.62, cy + rY * 0.72);
-      ctx.quadraticCurveTo(cx + rX * 0.16, cy + rY * 0.72, cx - rX * 0.14, cy + rY * 0.42);
-    }
-    // Back of head curving smoothly up to crown
-    ctx.bezierCurveTo(
-      cx - rX * 0.95, cy + rY * 0.36,
-      cx - rX * 1.02, cy - rY * 0.92,
-      cx - rX * 0.1, cy - rY * 1.02
+      cx - rX * 0.92, cy + rY * 0.32,
+      cx - rX * 1.00, cy - rY * 0.92,
+      cx - rX * 0.10, cy - rY * 1.00
     );
     ctx.closePath();
     ctx.fill();
 
-    // Crisp editorial anime front-profile linework (forehead -> nose -> lips -> chin -> jaw) for sharp clarity!
+    // Soft luminous cheek blush BEFORE contour stroke
+    if (!isBoy) {
+      const blushGrad = ctx.createRadialGradient(
+        cx + rX * 0.54, cy + rY * 0.19, 0,
+        cx + rX * 0.54, cy + rY * 0.19, rX * 0.36
+      );
+      blushGrad.addColorStop(0, "rgba(252, 134, 158, 0.42)");
+      blushGrad.addColorStop(0.55, "rgba(252, 134, 158, 0.15)");
+      blushGrad.addColorStop(1, "rgba(252, 134, 158, 0)");
+      ctx.fillStyle = blushGrad;
+      ctx.beginPath();
+      ctx.arc(cx + rX * 0.54, cy + rY * 0.19, rX * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tiny delicate coral-pink lower-lip gloss tint (subtle, never smeared!)
+      ctx.fillStyle = "rgba(240, 122, 142, 0.48)";
+      ctx.beginPath();
+      ctx.ellipse(cx + rX * 0.82, cy + rY * 0.385, rX * 0.046, rY * 0.025, -0.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Delicate, refined anime heroine smile tucked neatly at lip corner
+      ctx.strokeStyle = "rgba(182, 86, 104, 0.85)";
+      ctx.lineWidth = H * 0.0028;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx + rX * 0.83, cy + rY * 0.36);
+      ctx.quadraticCurveTo(cx + rX * 0.76, cy + rY * 0.368, cx + rX * 0.70, cy + rY * 0.33);
+      ctx.stroke();
+    } else {
+      const boyBlush = ctx.createRadialGradient(
+        cx + rX * 0.52, cy + rY * 0.20, 0,
+        cx + rX * 0.52, cy + rY * 0.20, rX * 0.28
+      );
+      boyBlush.addColorStop(0, "rgba(232, 146, 132, 0.18)");
+      boyBlush.addColorStop(1, "rgba(232, 146, 132, 0)");
+      ctx.fillStyle = boyBlush;
+      ctx.beginPath();
+      ctx.arc(cx + rX * 0.52, cy + rY * 0.20, rX * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Refined, gentle handsome manhwa smile line
+      ctx.strokeStyle = "rgba(146, 92, 78, 0.80)";
+      ctx.lineWidth = H * 0.0028;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx + rX * 0.86, cy + rY * 0.365);
+      ctx.quadraticCurveTo(cx + rX * 0.78, cy + rY * 0.372, cx + rX * 0.71, cy + rY * 0.338);
+      ctx.stroke();
+
+      // Tiny subtle nostril hint for crisp masculine realism
+      ctx.fillStyle = "rgba(156, 102, 86, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(cx + rX * 0.94, cy + rY * 0.205, rX * 0.024, rY * 0.012, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Whisper-thin Clip-Studio-grade front profile ink line (scales cleanly with H!)
     ctx.save();
-    ctx.strokeStyle = isBoy ? "rgba(136, 94, 80, 0.72)" : "rgba(176, 112, 102, 0.72)";
-    ctx.lineWidth = Math.max(0.95, H * 0.0042);
+    ctx.strokeStyle = isBoy ? "rgba(132, 88, 74, 0.68)" : "rgba(166, 104, 94, 0.66)";
+    ctx.lineWidth = H * 0.0026;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.beginPath();
-    ctx.moveTo(cx + rX * 0.88, cy - rY * 0.34);
-    ctx.quadraticCurveTo(cx + rX * 0.94, cy - rY * 0.22, cx + rX * 0.92, cy - rY * 0.12);
-    if (isBoy) {
-      ctx.lineTo(cx + rX * 1.11, cy + rY * 0.15);
-      ctx.quadraticCurveTo(cx + rX * 1.12, cy + rY * 0.22, cx + rX * 0.94, cy + rY * 0.25);
-      ctx.lineTo(cx + rX * 0.97, cy + rY * 0.34);
-      ctx.quadraticCurveTo(cx + rX * 0.90, cy + rY * 0.41, cx + rX * 0.94, cy + rY * 0.47);
-      ctx.quadraticCurveTo(cx + rX * 0.93, cy + rY * 0.70, cx + rX * 0.72, cy + rY * 0.76);
-      ctx.quadraticCurveTo(cx + rX * 0.26, cy + rY * 0.77, cx - rX * 0.04, cy + rY * 0.52);
-    } else {
-      ctx.quadraticCurveTo(cx + rX * 0.95, cy + rY * 0.06, cx + rX * 1.05, cy + rY * 0.17);
-      ctx.quadraticCurveTo(cx + rX * 1.04, cy + rY * 0.23, cx + rX * 0.92, cy + rY * 0.26);
-      ctx.quadraticCurveTo(cx + rX * 0.96, cy + rY * 0.33, cx + rX * 0.90, cy + rY * 0.39);
-      ctx.quadraticCurveTo(cx + rX * 0.94, cy + rY * 0.45, cx + rX * 0.89, cy + rY * 0.50);
-      ctx.quadraticCurveTo(cx + rX * 0.85, cy + rY * 0.68, cx + rX * 0.62, cy + rY * 0.72);
-      ctx.quadraticCurveTo(cx + rX * 0.22, cy + rY * 0.72, cx - rX * 0.05, cy + rY * 0.48);
-    }
+    ctx.moveTo(cx - rX * 0.10, cy - rY * 1.00);
+    traceFrontProfile(ctx);
     ctx.stroke();
     ctx.restore();
 
-    // Warm joyful cheek blush & happy smiling expression
-    if (!isBoy) {
-      const blushGrad = ctx.createRadialGradient(
-        cx + rX * 0.54, cy + rY * 0.23, 0,
-        cx + rX * 0.54, cy + rY * 0.23, rX * 0.40
-      );
-      blushGrad.addColorStop(0, "rgba(250, 128, 158, 0.48)");
-      blushGrad.addColorStop(0.55, "rgba(250, 128, 158, 0.18)");
-      blushGrad.addColorStop(1, "rgba(250, 128, 158, 0)");
-      ctx.fillStyle = blushGrad;
-      ctx.beginPath();
-      ctx.arc(cx + rX * 0.54, cy + rY * 0.23, rX * 0.40, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Joyful rosy upturned smile with sweet lower lip highlight
-      ctx.fillStyle = "rgba(238, 114, 140, 0.48)";
-      ctx.beginPath();
-      ctx.ellipse(cx + rX * 0.85, cy + rY * 0.40, rX * 0.095, rY * 0.06, -0.15, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = "rgba(196, 84, 110, 0.88)";
-      ctx.lineWidth = Math.max(1.2, H * 0.0048);
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(cx + rX * 0.66, cy + rY * 0.35);
-      ctx.quadraticCurveTo(cx + rX * 0.81, cy + rY * 0.45, cx + rX * 0.93, cy + rY * 0.37);
-      ctx.stroke();
-
-      // Subtle cute upturned smile dimple stroke
-      ctx.strokeStyle = "rgba(218, 122, 136, 0.62)";
-      ctx.lineWidth = Math.max(0.8, H * 0.003);
-      ctx.beginPath();
-      ctx.arc(cx + rX * 0.63, cy + rY * 0.33, rX * 0.05, 0.2, 1.5);
-      ctx.stroke();
-    } else {
-      // Subtle warm healthy cheek tint for boy
-      const boyBlush = ctx.createRadialGradient(
-        cx + rX * 0.52, cy + rY * 0.24, 0,
-        cx + rX * 0.52, cy + rY * 0.24, rX * 0.30
-      );
-      boyBlush.addColorStop(0, "rgba(228, 140, 126, 0.20)");
-      boyBlush.addColorStop(1, "rgba(228, 140, 126, 0)");
-      ctx.fillStyle = boyBlush;
-      ctx.beginPath();
-      ctx.arc(cx + rX * 0.52, cy + rY * 0.24, rX * 0.30, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Warm confident happy smile curve
-      ctx.strokeStyle = "rgba(148, 92, 78, 0.82)";
-      ctx.lineWidth = Math.max(1.15, H * 0.0046);
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(cx + rX * 0.66, cy + rY * 0.36);
-      ctx.quadraticCurveTo(cx + rX * 0.82, cy + rY * 0.45, cx + rX * 0.94, cy + rY * 0.38);
-      ctx.stroke();
-    }
-
-    // 4. Refined Side-Profile Eye & Eyebrow (with natural blinking!)
+    // 4. True Side-Profile Wedge Anime Eye & Sculpted Eyebrow
     const blink = getBlinkAmount(timeSec, isBoy ? 0.8 : 2.5);
-    drawProfileEye(ctx, cx + rX * 0.62, cy - rY * 0.02, headH, isBoy, hairColor.shadow, blink);
+    drawProfileEye(
+      ctx,
+      cx + rX * (isBoy ? 0.58 : 0.56),
+      cy - rY * (isBoy ? 0.03 : 0.02),
+      headH,
+      isBoy,
+      hairColor.shadow,
+      blink
+    );
 
-    // 5. Ear & subtle jewelry
+    // 5. Anatomical Anime Ear & Delicate Jewelry
     const earX = cx - rX * 0.08;
-    const earY = cy + rY * 0.16;
+    const earY = cy + rY * 0.13;
     ctx.fillStyle = skinBase;
     ctx.beginPath();
-    ctx.ellipse(earX, earY, rX * 0.15, rY * 0.22, -0.15, 0, Math.PI * 2);
+    ctx.ellipse(earX, earY, rX * 0.14, rY * 0.21, -0.18, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = skinShadow;
-    ctx.lineWidth = 0.9;
+
+    ctx.strokeStyle = isBoy ? "rgba(156, 108, 92, 0.55)" : "rgba(184, 128, 114, 0.52)";
+    ctx.lineWidth = H * 0.0022;
     ctx.beginPath();
-    ctx.arc(earX, earY + rY * 0.02, rX * 0.08, -1.2, 1.4);
+    ctx.arc(earX - rX * 0.01, earY - rY * 0.01, rX * 0.11, -1.6, 1.3);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(earX + rX * 0.01, earY + rY * 0.02, rX * 0.055, -1.1, 1.5);
     ctx.stroke();
 
     if (!isBoy) {
       if (accessories.earrings !== false) {
-        // Dainty gold stud + pearl drop earring
-        ctx.fillStyle = "#e6c47e";
+        // Dainty gold stud + delicate pearl drop earring
+        ctx.fillStyle = "#e8c67a";
         ctx.beginPath();
-        ctx.arc(earX + rX * 0.02, earY + rY * 0.18, Math.max(1.0, H * 0.004), 0, Math.PI * 2);
+        ctx.arc(earX + rX * 0.01, earY + rY * 0.18, H * 0.0032, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#fff9f5";
+        ctx.fillStyle = "#fffaf6";
         ctx.beginPath();
-        ctx.arc(earX + rX * 0.02, earY + rY * 0.28, Math.max(1.6, H * 0.0068), 0, Math.PI * 2);
+        ctx.arc(earX + rX * 0.01, earY + rY * 0.27, H * 0.0056, 0, Math.PI * 2);
         ctx.fill();
       }
     } else {
-      // Subtle silver ear stud
-      ctx.fillStyle = "#e3e8f0";
+      // Tiny minimalist silver hoop/stud
+      ctx.fillStyle = "#dce2ec";
       ctx.beginPath();
-      ctx.arc(earX + rX * 0.02, earY + rY * 0.16, Math.max(1.1, H * 0.0042), 0, Math.PI * 2);
+      ctx.arc(earX + rX * 0.01, earY + rY * 0.17, H * 0.0028, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1238,108 +1246,157 @@ window.CoupleWalk.CharacterRenderer = (function () {
     }
   }
 
+  // True Anime / Manhwa Side-Profile Wedge Eye (sculpted tapered vector lashes + jewel iris clipped to profile wedge)
   function drawProfileEye(ctx, ex, ey, headH, isBoy, lashCol, blink) {
-    const eyeW = headH * (isBoy ? 0.13 : 0.175);
-    const eyeH = headH * (isBoy ? 0.105 : 0.172) * (1 - blink * 0.92);
+    const w = headH * (isBoy ? 0.135 : 0.158);
+    const h = headH * (isBoy ? 0.088 : 0.136) * (1 - blink * 0.92);
 
     ctx.save();
-    // Eyebrow
-    ctx.strokeStyle = lashCol;
-    ctx.lineWidth = Math.max(1.15, headH * (isBoy ? 0.045 : 0.028));
-    ctx.lineCap = "round";
+
+    // 1. Sculpted Tapered Eyebrow (filled vector shape with fine pointed tail — never a blunt sausage stroke!)
+    ctx.fillStyle = lashCol;
     ctx.beginPath();
     if (isBoy) {
-      ctx.moveTo(ex - eyeW * 0.72, ey - headH * 0.145);
-      ctx.quadraticCurveTo(ex + eyeW * 0.1, ey - headH * 0.168, ex + eyeW * 0.85, ey - headH * 0.135);
+      // Confident, sleek masculine tapered brow
+      ctx.moveTo(ex - w * 0.78, ey - headH * 0.115);
+      ctx.quadraticCurveTo(ex - w * 0.05, ey - headH * 0.158, ex + w * 0.56, ey - headH * 0.132);
+      ctx.lineTo(ex + w * 0.52, ey - headH * 0.102);
+      ctx.quadraticCurveTo(ex - w * 0.06, ey - headH * 0.125, ex - w * 0.78, ey - headH * 0.115);
     } else {
-      ctx.moveTo(ex - eyeW * 0.62, ey - headH * 0.175);
-      ctx.quadraticCurveTo(ex + eyeW * 0.08, ey - headH * 0.215, ex + eyeW * 0.72, ey - headH * 0.16);
+      // Delicate, graceful slender arched heroine brow
+      ctx.moveTo(ex - w * 0.70, ey - headH * 0.135);
+      ctx.quadraticCurveTo(ex - w * 0.04, ey - headH * 0.188, ex + w * 0.50, ey - headH * 0.148);
+      ctx.lineTo(ex + w * 0.48, ey - headH * 0.126);
+      ctx.quadraticCurveTo(ex - w * 0.04, ey - headH * 0.162, ex - w * 0.70, ey - headH * 0.135);
     }
-    ctx.stroke();
+    ctx.closePath();
+    ctx.fill();
 
+    // Blinking closed-eye state
     if (blink > 0.72) {
-      // Graceful closed blinking lash arc
-      ctx.strokeStyle = "#1b1822";
-      ctx.lineWidth = Math.max(1.3, headH * 0.042);
+      ctx.fillStyle = "#1c1522";
       ctx.beginPath();
-      ctx.moveTo(ex - eyeW * 0.55, ey + headH * 0.01);
-      ctx.quadraticCurveTo(ex + eyeW * 0.1, ey + headH * 0.048, ex + eyeW * 0.65, ey + headH * 0.01);
-      ctx.stroke();
+      ctx.moveTo(ex - w * 0.68, ey + headH * 0.005);
+      ctx.quadraticCurveTo(ex + w * 0.05, ey + headH * 0.042, ex + w * 0.50, ey + headH * 0.008);
+      ctx.quadraticCurveTo(ex + w * 0.05, ey + headH * 0.016, ex - w * 0.68, ey + headH * 0.005);
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
       return;
     }
 
-    // Soft double-eyelid crease for expressive pretty girl eyes
-    if (!isBoy) {
-      ctx.strokeStyle = "rgba(175, 118, 108, 0.55)";
-      ctx.lineWidth = Math.max(0.8, headH * 0.018);
-      ctx.beginPath();
-      ctx.moveTo(ex - eyeW * 0.42, ey - eyeH * 0.62);
-      ctx.quadraticCurveTo(ex + eyeW * 0.1, ey - eyeH * 0.86, ex + eyeW * 0.52, ey - eyeH * 0.58);
-      ctx.stroke();
-    }
-
-    // Crisp sclera
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.ellipse(ex + eyeW * 0.04, ey, eyeW * 0.58, eyeH * 0.54, -0.05, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Expressive rich iris positioned forward in profile gaze
-    ctx.fillStyle = isBoy ? "#232533" : "#3b2434";
-    ctx.beginPath();
-    ctx.ellipse(ex + eyeW * 0.20, ey + eyeH * 0.02, eyeW * 0.36, eyeH * 0.50, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Luminous lower iris gradient highlight (gives sparkling anime heroine gaze!)
-    ctx.fillStyle = isBoy ? "rgba(116, 138, 178, 0.45)" : "rgba(224, 138, 168, 0.62)";
-    ctx.beginPath();
-    ctx.ellipse(ex + eyeW * 0.22, ey + eyeH * 0.22, eyeW * 0.24, eyeH * 0.21, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Deep pupil center
-    ctx.fillStyle = "#16111c";
-    ctx.beginPath();
-    ctx.ellipse(ex + eyeW * 0.22, ey + eyeH * 0.02, eyeW * 0.16, eyeH * 0.22, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Twin specular catchlight sparkles!
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(ex + eyeW * 0.12, ey - eyeH * 0.18, Math.max(1.1, headH * (isBoy ? 0.025 : 0.032)), 0, Math.PI * 2);
-    ctx.fill();
-    if (!isBoy) {
-      ctx.beginPath();
-      ctx.arc(ex + eyeW * 0.30, ey + eyeH * 0.14, Math.max(0.75, headH * 0.017), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Crisp upper eyelash line
-    ctx.strokeStyle = "#16111c";
-    ctx.lineWidth = Math.max(1.5, headH * (isBoy ? 0.048 : 0.055));
+    // 2. Delicate Double-Eyelid Crease above eye
+    ctx.strokeStyle = isBoy ? "rgba(148, 102, 88, 0.50)" : "rgba(172, 114, 104, 0.56)";
+    ctx.lineWidth = headH * 0.013;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(ex - eyeW * 0.60, ey - eyeH * 0.08);
-    ctx.quadraticCurveTo(ex + eyeW * 0.12, ey - eyeH * 0.76, ex + eyeW * 0.66, ey - eyeH * 0.18);
+    ctx.moveTo(ex - w * 0.42, ey - h * 0.54);
+    ctx.quadraticCurveTo(ex + w * 0.05, ey - h * 0.86, ex + w * 0.42, ey - h * 0.56);
     ctx.stroke();
 
-    // Gentle happy smiling lower-lid rim ("mắt cười" warm sparkle!)
-    ctx.strokeStyle = isBoy ? "rgba(92, 68, 66, 0.45)" : "rgba(138, 86, 94, 0.52)";
-    ctx.lineWidth = Math.max(0.85, headH * 0.020);
+    // 3. True Side-Profile Wedge Sclera + Clipped Vertical Jewel Iris
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(ex - eyeW * 0.44, ey + eyeH * 0.46);
-    ctx.quadraticCurveTo(ex + eyeW * 0.12, ey + eyeH * 0.34, ex + eyeW * 0.52, ey + eyeH * 0.42);
+    ctx.moveTo(ex - w * 0.54, ey + h * 0.10);
+    ctx.quadraticCurveTo(ex - w * 0.06, ey - h * 0.62, ex + w * 0.44, ey - h * 0.36);
+    ctx.quadraticCurveTo(ex + w * 0.52, ey + h * 0.04, ex + w * 0.40, ey + h * 0.42);
+    ctx.quadraticCurveTo(ex - w * 0.08, ey + h * 0.46, ex - w * 0.54, ey + h * 0.10);
+    ctx.closePath();
+
+    ctx.fillStyle = "#fcfbfe";
+    ctx.fill();
+    ctx.clip();
+
+    // Soft upper sclera shadow right under the eyelashes (adds instant anime depth!)
+    ctx.fillStyle = "rgba(182, 174, 202, 0.38)";
+    ctx.fillRect(ex - w * 0.6, ey - h * 0.7, w * 1.2, h * 0.44);
+
+    // Tall vertical profile iris positioned toward the front (+X) gaze
+    const ix = ex + w * (isBoy ? 0.23 : 0.21);
+    const iy = ey + h * 0.03;
+    const irx = w * (isBoy ? 0.26 : 0.29);
+    const iry = h * (isBoy ? 0.54 : 0.52);
+
+    // Outer deep iris base
+    ctx.fillStyle = isBoy ? "#1e2233" : "#341f30";
+    ctx.beginPath();
+    ctx.ellipse(ix, iy, irx, iry, 0.04, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rich jewel-toned lower iris glow
+    const irisGrad = ctx.createLinearGradient(ix, iy - iry, ix, iy + iry);
+    if (isBoy) {
+      irisGrad.addColorStop(0, "rgba(22, 26, 40, 0.95)");
+      irisGrad.addColorStop(0.5, "rgba(56, 74, 112, 0.75)");
+      irisGrad.addColorStop(1, "rgba(144, 178, 224, 0.85)");
+    } else {
+      irisGrad.addColorStop(0, "rgba(38, 20, 36, 0.95)");
+      irisGrad.addColorStop(0.48, "rgba(118, 62, 92, 0.82)");
+      irisGrad.addColorStop(1, "rgba(242, 162, 188, 0.92)");
+    }
+    ctx.fillStyle = irisGrad;
+    ctx.beginPath();
+    ctx.ellipse(ix + irx * 0.05, iy + iry * 0.05, irx * 0.82, iry * 0.84, 0.04, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Deep vertical pupil core
+    ctx.fillStyle = "#120d18";
+    ctx.beginPath();
+    ctx.ellipse(ix + irx * 0.08, iy, irx * 0.38, iry * 0.44, 0.04, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp bright anime specular catchlights
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(ix - irx * 0.22, iy - iry * 0.26, headH * (isBoy ? 0.019 : 0.026), 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(ix + irx * 0.26, iy + iry * 0.28, headH * (isBoy ? 0.010 : 0.014), 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore(); // end sclera clip
+
+    // 4. Subtle delicate lower lash rim
+    ctx.strokeStyle = isBoy ? "rgba(96, 70, 68, 0.46)" : "rgba(128, 76, 86, 0.56)";
+    ctx.lineWidth = headH * 0.013;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(ex - w * 0.42, ey + h * 0.22);
+    ctx.quadraticCurveTo(ex - w * 0.04, ey + h * 0.46, ex + w * 0.36, ey + h * 0.40);
     ctx.stroke();
 
-    // Delicate curled anime eyelashes for girl
+    // 5. Sculpted Filled Vector Upper Eyelash + Razor-Sharp Winged Outer Tip!
+    ctx.fillStyle = "#17111e";
+    ctx.beginPath();
+    if (isBoy) {
+      ctx.moveTo(ex - w * 0.72, ey + h * 0.02);
+      ctx.quadraticCurveTo(ex - w * 0.56, ey + h * 0.06, ex - w * 0.48, ey + h * 0.12);
+      ctx.quadraticCurveTo(ex - w * 0.04, ey - h * 0.54, ex + w * 0.46, ey - h * 0.32);
+      ctx.lineTo(ex + w * 0.48, ey - h * 0.46);
+      ctx.quadraticCurveTo(ex - w * 0.06, ey - h * 0.84, ex - w * 0.54, ey - h * 0.06);
+      ctx.quadraticCurveTo(ex - w * 0.64, ey - h * 0.04, ex - w * 0.72, ey + h * 0.02);
+    } else {
+      ctx.moveTo(ex - w * 0.78, ey - h * 0.18);
+      ctx.quadraticCurveTo(ex - w * 0.60, ey - h * 0.02, ex - w * 0.52, ey + h * 0.12);
+      ctx.quadraticCurveTo(ex - w * 0.04, ey - h * 0.56, ex + w * 0.46, ey - h * 0.32);
+      ctx.lineTo(ex + w * 0.49, ey - h * 0.50);
+      ctx.quadraticCurveTo(ex - w * 0.05, ey - h * 0.90, ex - w * 0.54, ey - h * 0.12);
+      ctx.quadraticCurveTo(ex - w * 0.66, ey - h * 0.10, ex - w * 0.78, ey - h * 0.18);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Two delicate fine outer eyelash flicks for girl
     if (!isBoy) {
-      ctx.strokeStyle = "#16111c";
-      ctx.lineWidth = Math.max(1.05, headH * 0.030);
+      ctx.strokeStyle = "#17111e";
+      ctx.lineWidth = headH * 0.015;
+      ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(ex - eyeW * 0.54, ey - eyeH * 0.12);
-      ctx.quadraticCurveTo(ex - eyeW * 0.70, ey - eyeH * 0.30, ex - eyeW * 0.78, ey - eyeH * 0.44);
-      ctx.moveTo(ex + eyeW * 0.56, ey - eyeH * 0.22);
-      ctx.quadraticCurveTo(ex + eyeW * 0.74, ey - eyeH * 0.34, ex + eyeW * 0.82, ey - eyeH * 0.50);
+      ctx.moveTo(ex - w * 0.36, ey - h * 0.34);
+      ctx.quadraticCurveTo(ex - w * 0.50, ey - h * 0.52, ex - w * 0.60, ey - h * 0.60);
+      ctx.moveTo(ex - w * 0.48, ey + h * 0.12);
+      ctx.quadraticCurveTo(ex - w * 0.60, ey + h * 0.18, ex - w * 0.68, ey + h * 0.14);
       ctx.stroke();
     }
 
@@ -1551,70 +1608,107 @@ window.CoupleWalk.CharacterRenderer = (function () {
 
     ctx.fillStyle = hairColor.base;
     ctx.beginPath();
-    // Voluminous crown & back contour
-    ctx.moveTo(cx - rX * 0.25, cy + rY * 0.58);
-    ctx.quadraticCurveTo(cx - rX * 1.08, cy + rY * 0.48, cx - rX * 1.12, cy - rY * 0.18);
+    // Layered textured manhwa crown & back tufts (breaks up smooth bowling-ball skull!)
+    ctx.moveTo(cx - rX * 0.24, cy + rY * 0.52);
+    ctx.quadraticCurveTo(cx - rX * 0.72, cy + rY * 0.54, cx - rX * 1.06, cy + rY * 0.22);
+    // Subtle back-crown feather tuft
+    ctx.lineTo(cx - rX * 1.18, cy + rY * 0.10);
+    ctx.quadraticCurveTo(cx - rX * 1.08, cy - rY * 0.10, cx - rX * 1.14, cy - rY * 0.38);
+    ctx.lineTo(cx - rX * 1.20, cy - rY * 0.52);
     ctx.bezierCurveTo(
-      cx - rX * 1.12, cy - rY * 1.02,
-      cx - rX * 0.28, cy - rY * 1.24,
-      cx + rX * 0.42, cy - rY * 1.12
+      cx - rX * 1.06, cy - rY * 1.08,
+      cx - rX * 0.32, cy - rY * 1.28,
+      cx + rX * 0.36, cy - rY * 1.16
     );
+    // Top crown airy tuft
+    ctx.lineTo(cx + rX * 0.24, cy - rY * 1.24);
+    ctx.quadraticCurveTo(cx + rX * 0.62, cy - rY * 1.18, cx + rX * 0.84, cy - rY * 0.94);
 
     if (hairStyle === "sidepart") {
-      // Sleek romantic swept-back / 6-4 parting bangs
-      ctx.quadraticCurveTo(cx + rX * 1.05, cy - rY * 0.96, cx + rX * 1.08, cy - rY * 0.36 + bounce * 0.4);
-      ctx.quadraticCurveTo(cx + rX * 0.76, cy - rY * 0.55, cx + rX * 0.58, cy - rY * 0.22);
-      ctx.quadraticCurveTo(cx + rX * 0.35, cy - rY * 0.52, cx + rX * 0.08, cy + rY * 0.12);
+      // Sleek romantic 6-4 swept bangs draping naturally along forehead & brow
+      ctx.quadraticCurveTo(cx + rX * 0.98, cy - rY * 0.74, cx + rX * 0.95, cy - rY * 0.14 + bounce * 0.4);
+      ctx.quadraticCurveTo(cx + rX * 0.82, cy - rY * 0.42, cx + rX * 0.66, cy - rY * 0.52);
+      ctx.quadraticCurveTo(cx + rX * 0.54, cy - rY * 0.30, cx + rX * 0.38, cy - rY * 0.10 + bounce * 0.3);
+      ctx.quadraticCurveTo(cx + rX * 0.24, cy - rY * 0.32, cx + rX * 0.10, cy - rY * 0.08);
     } else if (hairStyle === "wolf") {
-      // Textured layered bangs + longer sideburns
-      ctx.quadraticCurveTo(cx + rX * 1.08, cy - rY * 0.88, cx + rX * 1.16, cy - rY * 0.16 + bounce * 0.6);
-      ctx.quadraticCurveTo(cx + rX * 0.86, cy - rY * 0.38, cx + rX * 0.66, cy - rY * 0.04 + bounce * 0.5);
-      ctx.quadraticCurveTo(cx + rX * 0.38, cy - rY * 0.24, cx + rX * 0.12, cy + rY * 0.35);
+      // Long feathered layered wolf-cut bangs grazing eye bridge
+      ctx.quadraticCurveTo(cx + rX * 1.02, cy - rY * 0.68, cx + rX * 0.98, cy - rY * 0.04 + bounce * 0.6);
+      ctx.quadraticCurveTo(cx + rX * 0.86, cy - rY * 0.30, cx + rX * 0.76, cy - rY * 0.04 + bounce * 0.5);
+      ctx.quadraticCurveTo(cx + rX * 0.60, cy - rY * 0.32, cx + rX * 0.44, cy - rY * 0.06 + bounce * 0.4);
+      ctx.quadraticCurveTo(cx + rX * 0.28, cy - rY * 0.28, cx + rX * 0.12, cy + rY * 0.04);
     } else if (hairStyle === "fluffy-curls") {
-      // Soft cloud-like Korean perm curls framing forehead
-      ctx.quadraticCurveTo(cx + rX * 1.14, cy - rY * 1.02, cx + rX * 1.16, cy - rY * 0.46 + bounce * 0.5);
-      ctx.quadraticCurveTo(cx + rX * 1.24, cy - rY * 0.18, cx + rX * 0.96, cy - rY * 0.16 + bounce * 0.4);
-      ctx.quadraticCurveTo(cx + rX * 0.82, cy - rY * 0.42, cx + rX * 0.62, cy - rY * 0.14);
-      ctx.quadraticCurveTo(cx + rX * 0.36, cy - rY * 0.36, cx + rX * 0.10, cy + rY * 0.14);
+      // Soft voluminous wavy Korean perm curls framing brow & temple
+      ctx.quadraticCurveTo(cx + rX * 1.08, cy - rY * 0.80, cx + rX * 1.00, cy - rY * 0.36 + bounce * 0.5);
+      ctx.quadraticCurveTo(cx + rX * 1.06, cy - rY * 0.12, cx + rX * 0.88, cy - rY * 0.08 + bounce * 0.45);
+      ctx.quadraticCurveTo(cx + rX * 0.74, cy - rY * 0.30, cx + rX * 0.60, cy - rY * 0.10 + bounce * 0.4);
+      ctx.quadraticCurveTo(cx + rX * 0.42, cy - rY * 0.30, cx + rX * 0.24, cy - rY * 0.04);
+      ctx.quadraticCurveTo(cx + rX * 0.14, cy - rY * 0.20, cx + rX * 0.08, cy + rY * 0.04);
     } else if (hairStyle === "slick-back") {
-      // Clean high-forehead CEO swept-back profile
-      ctx.quadraticCurveTo(cx + rX * 0.96, cy - rY * 1.08, cx + rX * 0.92, cy - rY * 0.58);
-      ctx.quadraticCurveTo(cx + rX * 0.58, cy - rY * 0.72, cx + rX * 0.28, cy - rY * 0.38);
-      ctx.quadraticCurveTo(cx + rX * 0.14, cy - rY * 0.18, cx + rX * 0.04, cy + rY * 0.08);
+      // Clean high-forehead CEO swept-back silhouette
+      ctx.quadraticCurveTo(cx + rX * 0.92, cy - rY * 0.86, cx + rX * 0.82, cy - rY * 0.56);
+      ctx.quadraticCurveTo(cx + rX * 0.54, cy - rY * 0.68, cx + rX * 0.30, cy - rY * 0.40);
+      ctx.quadraticCurveTo(cx + rX * 0.16, cy - rY * 0.20, cx + rX * 0.08, cy + rY * 0.04);
     } else if (hairStyle === "two-block") {
-      // Neat straight Korean two-block bangs
-      ctx.quadraticCurveTo(cx + rX * 1.08, cy - rY * 0.92, cx + rX * 1.12, cy - rY * 0.30 + bounce * 0.35);
-      ctx.lineTo(cx + rX * 0.58, cy - rY * 0.26 + bounce * 0.3);
-      ctx.quadraticCurveTo(cx + rX * 0.26, cy - rY * 0.28, cx + rX * 0.06, cy + rY * 0.10);
+      // Crisp feathered Korean two-block fringe with soft overlapping slits
+      ctx.quadraticCurveTo(cx + rX * 0.98, cy - rY * 0.70, cx + rX * 0.94, cy - rY * 0.18 + bounce * 0.35);
+      ctx.lineTo(cx + rX * 0.82, cy - rY * 0.34);
+      ctx.lineTo(cx + rX * 0.72, cy - rY * 0.16 + bounce * 0.35);
+      ctx.lineTo(cx + rX * 0.58, cy - rY * 0.32);
+      ctx.lineTo(cx + rX * 0.42, cy - rY * 0.16 + bounce * 0.3);
+      ctx.quadraticCurveTo(cx + rX * 0.24, cy - rY * 0.28, cx + rX * 0.08, cy + rY * 0.04);
     } else {
-      // Korean Comma bangs (classic handsome K-drama silhouette!)
-      ctx.quadraticCurveTo(cx + rX * 1.06, cy - rY * 0.92, cx + rX * 1.14, cy - rY * 0.18 + bounce * 0.5);
-      ctx.quadraticCurveTo(cx + rX * 0.94, cy - rY * 0.44, cx + rX * 0.72, cy - rY * 0.08 + bounce * 0.4);
-      ctx.quadraticCurveTo(cx + rX * 0.45, cy - rY * 0.42, cx + rX * 0.14, cy + rY * 0.18);
+      // Classic K-drama Comma hair: sweeping C-curl front strand + soft layered wisps
+      ctx.quadraticCurveTo(cx + rX * 1.02, cy - rY * 0.72, cx + rX * 0.95, cy - rY * 0.08 + bounce * 0.5);
+      ctx.quadraticCurveTo(cx + rX * 0.86, cy - rY * 0.34, cx + rX * 0.76, cy - rY * 0.44);
+      ctx.quadraticCurveTo(cx + rX * 0.68, cy - rY * 0.24, cx + rX * 0.56, cy - rY * 0.10 + bounce * 0.4);
+      ctx.quadraticCurveTo(cx + rX * 0.42, cy - rY * 0.34, cx + rX * 0.28, cy - rY * 0.12);
+      ctx.quadraticCurveTo(cx + rX * 0.18, cy - rY * 0.26, cx + rX * 0.10, cy + rY * 0.02);
     }
 
-    // Taper neatly behind the ear
-    ctx.quadraticCurveTo(cx - rX * 0.02, cy + rY * 0.02, cx - rX * 0.18, cy + rY * 0.06);
-    ctx.quadraticCurveTo(cx - rX * 0.26, cy + rY * 0.32, cx - rX * 0.25, cy + rY * 0.58);
+    // Crisp tapered sideburn right in front of the ear, then arch cleanly around the ear!
+    ctx.lineTo(cx + rX * 0.08, cy + rY * 0.24);
+    ctx.lineTo(cx - rX * 0.01, cy + rY * 0.06);
+    ctx.quadraticCurveTo(cx - rX * 0.10, cy - rY * 0.10, cx - rX * 0.20, cy + rY * 0.04);
+    ctx.quadraticCurveTo(cx - rX * 0.26, cy + rY * 0.28, cx - rX * 0.24, cy + rY * 0.52);
     ctx.closePath();
     ctx.fill();
 
-    // Hair highlight gloss arc
-    ctx.strokeStyle = hairColor.highlight;
-    ctx.lineWidth = Math.max(1.5, headH * 0.06);
+    // Sculpted Multi-Facet Anime Hair Gloss (replaces blunt grey sausage stroke!)
+    ctx.save();
+    ctx.fillStyle = hairColor.highlight;
+    ctx.globalAlpha = 0.48;
+    ctx.beginPath();
+    ctx.moveTo(cx - rX * 0.62, cy - rY * 0.62);
+    ctx.quadraticCurveTo(cx - rX * 0.28, cy - rY * 0.84, cx + rX * 0.04, cy - rY * 0.86);
+    ctx.lineTo(cx - rX * 0.04, cy - rY * 0.72);
+    ctx.lineTo(cx + rX * 0.28, cy - rY * 0.82);
+    ctx.quadraticCurveTo(cx + rX * 0.50, cy - rY * 0.78, cx + rX * 0.68, cy - rY * 0.64);
+    ctx.quadraticCurveTo(cx + rX * 0.42, cy - rY * 0.68, cx + rX * 0.22, cy - rY * 0.70);
+    ctx.lineTo(cx - rX * 0.12, cy - rY * 0.60);
+    ctx.lineTo(cx - rX * 0.06, cy - rY * 0.74);
+    ctx.quadraticCurveTo(cx - rX * 0.34, cy - rY * 0.72, cx - rX * 0.62, cy - rY * 0.62);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Subtle darker strand contour lines for anime layered hair depth
+    ctx.strokeStyle = hairColor.shadow;
+    ctx.lineWidth = headH * 0.011;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(cx - rX * 0.58, cy - rY * 0.66);
-    ctx.quadraticCurveTo(cx - rX * 0.05, cy - rY * 0.92, cx + rX * 0.54, cy - rY * 0.76);
+    ctx.moveTo(cx - rX * 0.14, cy - rY * 1.06);
+    ctx.quadraticCurveTo(cx + rX * 0.28, cy - rY * 0.86, cx + rX * 0.56, cy - rY * 0.44);
+    ctx.moveTo(cx - rX * 0.48, cy - rY * 0.92);
+    ctx.quadraticCurveTo(cx - rX * 0.18, cy - rY * 0.62, cx - rX * 0.08, cy - rY * 0.22);
     ctx.stroke();
 
     // Warm golden streetlamp rim-light on crown & bangs
     if (rimBoost > 0.06) {
       ctx.strokeStyle = `rgba(255, 224, 162, ${(rimBoost * 0.5).toFixed(3)})`;
-      ctx.lineWidth = Math.max(1.3, headH * 0.048);
+      ctx.lineWidth = headH * 0.032;
       ctx.beginPath();
-      ctx.moveTo(cx - rX * 0.35, cy - rY * 1.12);
-      ctx.quadraticCurveTo(cx + rX * 0.35, cy - rY * 1.18, cx + rX * 0.95, cy - rY * 0.65);
+      ctx.moveTo(cx - rX * 0.35, cy - rY * 1.15);
+      ctx.quadraticCurveTo(cx + rX * 0.35, cy - rY * 1.20, cx + rX * 0.95, cy - rY * 0.65);
       ctx.stroke();
     }
   }
@@ -1690,13 +1784,17 @@ window.CoupleWalk.CharacterRenderer = (function () {
       ctx.ellipse(bunX, bunY, rX * 0.46, rY * 0.41, -0.35, 0, Math.PI * 2);
       ctx.fill();
 
-      // Bun silk highlight
-      ctx.strokeStyle = hairColor.highlight;
-      ctx.lineWidth = Math.max(1.3, headH * 0.048);
-      ctx.lineCap = "round";
+      // Tapered crescent silk highlight on bun
+      ctx.save();
+      ctx.fillStyle = hairColor.highlight;
+      ctx.globalAlpha = 0.48;
       ctx.beginPath();
-      ctx.arc(bunX + rX * 0.05, bunY - rY * 0.04, rX * 0.26, -2.5, -0.8);
-      ctx.stroke();
+      ctx.moveTo(bunX - rX * 0.22, bunY - rY * 0.14);
+      ctx.quadraticCurveTo(bunX + rX * 0.04, bunY - rY * 0.34, bunX + rX * 0.26, bunY - rY * 0.12);
+      ctx.quadraticCurveTo(bunX + rX * 0.02, bunY - rY * 0.20, bunX - rX * 0.22, bunY - rY * 0.14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
 
       // Delicate flowing ribbon bow & trailing tails!
       if (accessories.ribbon) {
@@ -1906,64 +2004,90 @@ window.CoupleWalk.CharacterRenderer = (function () {
     const rX = headW * 0.5;
     const rY = headH * 0.5;
 
+    // 1. Silky voluminous crown + delicate feathered Korean see-through bangs (mái thưa) + seamless temple framing!
     ctx.fillStyle = hairColor.base;
     ctx.beginPath();
-    // Tucked smoothly behind ear/jawline so no dark sliver pokes under chin
-    ctx.moveTo(cx - rX * 0.32, cy + rY * 0.42);
-    ctx.quadraticCurveTo(cx - rX * 1.12, cy + rY * 0.36, cx - rX * 1.14, cy - rY * 0.24);
+    ctx.moveTo(cx - rX * 0.28, cy + rY * 0.38);
+    ctx.quadraticCurveTo(cx - rX * 1.08, cy + rY * 0.34, cx - rX * 1.14, cy - rY * 0.22);
     ctx.bezierCurveTo(
       cx - rX * 1.14, cy - rY * 1.12,
-      cx - rX * 0.18, cy - rY * 1.28,
-      cx + rX * 0.50, cy - rY * 1.12
+      cx - rX * 0.22, cy - rY * 1.30,
+      cx + rX * 0.48, cy - rY * 1.12
     );
-    // Airy curved bangs sweeping gently above brow so her sparkling eye shines clearly!
-    ctx.quadraticCurveTo(cx + rX * 1.06, cy - rY * 0.90, cx + rX * 1.04, cy - rY * 0.34 + bounce * 0.42);
-    ctx.quadraticCurveTo(cx + rX * 0.86, cy - rY * 0.56, cx + rX * 0.68, cy - rY * 0.28 + bounce * 0.32);
-    ctx.quadraticCurveTo(cx + rX * 0.50, cy - rY * 0.62, cx + rX * 0.30, cy - rY * 0.20);
-    ctx.quadraticCurveTo(cx + rX * 0.06, cy - rY * 0.36, cx - rX * 0.14, cy - rY * 0.06);
-    ctx.quadraticCurveTo(cx - rX * 0.34, cy + rY * 0.18, cx - rX * 0.32, cy + rY * 0.42);
+    // Soft curving Korean see-through bangs (mái thưa) with delicate diagonal slits (no wide triangle gaps!)
+    ctx.quadraticCurveTo(cx + rX * 0.94, cy - rY * 0.86, cx + rX * 0.92, cy - rY * 0.22 + bounce * 0.42);
+    ctx.quadraticCurveTo(cx + rX * 0.84, cy - rY * 0.38, cx + rX * 0.78, cy - rY * 0.48);
+    ctx.quadraticCurveTo(cx + rX * 0.74, cy - rY * 0.34, cx + rX * 0.68, cy - rY * 0.22 + bounce * 0.34);
+    ctx.quadraticCurveTo(cx + rX * 0.58, cy - rY * 0.38, cx + rX * 0.50, cy - rY * 0.46);
+    ctx.quadraticCurveTo(cx + rX * 0.40, cy - rY * 0.34, cx + rX * 0.26, cy - rY * 0.16);
+    // Seamless temple sweep behind the ear (covers the awkward bald gap while letting ear & pearl earring peek out!)
+    ctx.quadraticCurveTo(cx + rX * 0.04, cy - rY * 0.22, cx - rX * 0.14, cy - rY * 0.06);
+    ctx.quadraticCurveTo(cx - rX * 0.28, cy + rY * 0.14, cx - rX * 0.28, cy + rY * 0.38);
     ctx.closePath();
     ctx.fill();
 
-    // Graceful curved face-framing side lock (mái bay ôm má) tapering to soft inward curl
+    // 2. Flowing layered face-framing side lock (mái bay / hime tendril) tapering to delicate feathered twin tips!
     ctx.fillStyle = hairColor.base;
     ctx.beginPath();
-    ctx.moveTo(cx + rX * 0.28, cy - rY * 0.34);
+    ctx.moveTo(cx + rX * 0.32, cy - rY * 0.56);
     ctx.bezierCurveTo(
-      cx + rX * 0.36, cy + rY * 0.24,
-      cx + rX * 0.24 + bounce * 0.6, cy + rY * 0.78,
-      cx + rX * 0.38 + bounce * 0.85, cy + rY * 1.14
+      cx + rX * 0.34, cy + rY * 0.12,
+      cx + rX * 0.20 + bounce * 0.55, cy + rY * 0.68,
+      cx + rX * 0.34 + bounce * 0.85, cy + rY * 1.06
+    );
+    // Delicate inward-curled main pointed tip + tiny secondary feather wisp
+    ctx.quadraticCurveTo(
+      cx + rX * 0.14 + bounce * 0.6, cy + rY * 0.88,
+      cx + rX * 0.10 + bounce * 0.5, cy + rY * 0.66
+    );
+    ctx.quadraticCurveTo(
+      cx + rX * 0.04 + bounce * 0.5, cy + rY * 0.86,
+      cx + rX * 0.12 + bounce * 0.65, cy + rY * 1.02
     );
     ctx.bezierCurveTo(
-      cx + rX * 0.06 + bounce * 0.5, cy + rY * 0.82,
-      cx + rX * 0.04, cy + rY * 0.30,
-      cx + rX * 0.06, cy - rY * 0.18
+      cx - rX * 0.04 + bounce * 0.4, cy + rY * 0.72,
+      cx - rX * 0.02, cy + rY * 0.16,
+      cx + rX * 0.04, cy - rY * 0.36
     );
     ctx.closePath();
     ctx.fill();
 
-    // Glossy twin silk highlight arcs (anime angel-ring sheen!)
-    ctx.strokeStyle = hairColor.highlight;
-    ctx.lineWidth = Math.max(1.6, headH * 0.062);
+    // 3. Sculpted Multi-Facet Anime "Angel-Ring" Hair Gloss (replaces blunt sausage stroke!)
+    ctx.save();
+    ctx.fillStyle = hairColor.highlight;
+    ctx.globalAlpha = 0.52;
+    ctx.beginPath();
+    ctx.moveTo(cx - rX * 0.66, cy - rY * 0.58);
+    ctx.quadraticCurveTo(cx - rX * 0.30, cy - rY * 0.88, cx + rX * 0.04, cy - rY * 0.90);
+    ctx.lineTo(cx - rX * 0.04, cy - rY * 0.74);
+    ctx.lineTo(cx + rX * 0.26, cy - rY * 0.86);
+    ctx.quadraticCurveTo(cx + rX * 0.52, cy - rY * 0.80, cx + rX * 0.72, cy - rY * 0.62);
+    ctx.quadraticCurveTo(cx + rX * 0.46, cy - rY * 0.68, cx + rX * 0.22, cy - rY * 0.72);
+    ctx.lineTo(cx - rX * 0.10, cy - rY * 0.60);
+    ctx.lineTo(cx - rX * 0.04, cy - rY * 0.76);
+    ctx.quadraticCurveTo(cx - rX * 0.36, cy - rY * 0.72, cx - rX * 0.66, cy - rY * 0.58);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Delicate inner hair strand lines for silky anime texture
+    ctx.strokeStyle = hairColor.shadow;
+    ctx.lineWidth = headH * 0.010;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(cx - rX * 0.64, cy - rY * 0.64);
-    ctx.quadraticCurveTo(cx - rX * 0.06, cy - rY * 0.96, cx + rX * 0.42, cy - rY * 0.82);
-    ctx.stroke();
-
-    ctx.lineWidth = Math.max(1.0, headH * 0.032);
-    ctx.beginPath();
-    ctx.moveTo(cx + rX * 0.56, cy - rY * 0.74);
-    ctx.quadraticCurveTo(cx + rX * 0.74, cy - rY * 0.64, cx + rX * 0.84, cy - rY * 0.48);
+    ctx.moveTo(cx - rX * 0.10, cy - rY * 1.08);
+    ctx.quadraticCurveTo(cx + rX * 0.22, cy - rY * 0.74, cx + rX * 0.18, cy + rY * 0.36);
+    ctx.moveTo(cx - rX * 0.52, cy - rY * 0.94);
+    ctx.quadraticCurveTo(cx - rX * 0.20, cy - rY * 0.56, cx - rX * 0.12, cy - rY * 0.12);
     ctx.stroke();
 
     // Warm golden rim-light along crown & forehead bangs
     if (rimBoost > 0.06) {
       ctx.strokeStyle = `rgba(255, 226, 172, ${(rimBoost * 0.55).toFixed(3)})`;
-      ctx.lineWidth = Math.max(1.3, headH * 0.046);
+      ctx.lineWidth = headH * 0.030;
       ctx.beginPath();
-      ctx.moveTo(cx - rX * 0.42, cy - rY * 1.14);
-      ctx.quadraticCurveTo(cx + rX * 0.32, cy - rY * 1.20, cx + rX * 0.94, cy - rY * 0.62);
+      ctx.moveTo(cx - rX * 0.42, cy - rY * 1.15);
+      ctx.quadraticCurveTo(cx + rX * 0.32, cy - rY * 1.22, cx + rX * 0.90, cy - rY * 0.60);
       ctx.stroke();
     }
   }
