@@ -4,8 +4,8 @@
   const DEFAULT_STATE = {
     boyName: "Boy",
     girlName: "Girl",
-    boyCm: 174,
-    girlCm: 157,
+    boyCm: 170,
+    girlCm: 152,
     isPlaying: true,
     holdHands: true,
     swapOrder: false, // false = Boy slightly behind/left, Girl slightly ahead/right (matches video)
