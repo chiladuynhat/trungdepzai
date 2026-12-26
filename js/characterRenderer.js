@@ -2106,7 +2106,7 @@ window.CoupleWalk.CharacterRenderer = (function () {
   }
 
   // Render full character from precomputed skeleton & style config
-  function drawCharacter(ctx, skel, config, rimBoost, timeSec) {
+  function drawCharacter(ctx, skel, config, rimBoost, timeSec, clasp) {
     const { outfit, accessories } = config;
     const isSkirtOrDress = !skel.isBoy && (outfit.bottomStyle === "pleated-skirt" || outfit.bottomStyle === "midi-dress");
 
@@ -2114,8 +2114,11 @@ window.CoupleWalk.CharacterRenderer = (function () {
     // 1. Soft sidewalk contact shadow
     drawContactShadow(ctx, skel);
 
-    // 2. Back arm (if not clasped on top)
+    // 2. Back arm (if holding hands as leading partner, draw clasped hands right here so they never pierce torso/bag)
     drawArm(ctx, skel, skel.armBack, outfit, true, 0);
+    if (clasp) {
+      drawClaspedHands(ctx, clasp.data, clasp.H);
+    }
 
     // 3. Back leg
     drawLeg(ctx, skel, skel.legBack, outfit, true);

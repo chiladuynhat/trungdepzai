@@ -498,16 +498,19 @@
     // 1. Parallax night street, city skyline, streetlamp poles, sidewalk & road
     SceneRenderer.drawBackground(ctx, layout, mood, anim.scrollPx, anim.timeSec);
 
-    // 2. Couple layout & calibrated skeletons (comfortable side-by-side gap so both holding arms & clasp stay clearly visible)
-    const spacing = state.holdHands ? layout.coupleSpacing * 0.82 : layout.coupleSpacing * 1.15;
+    // 2. Couple layout & calibrated skeletons (clean gap between torsos so both holding arms & clasp never clip coat/bag)
+    const boyHeightPx = anim.boyCm * layout.pxPerCm;
+    const girlHeightPx = anim.girlCm * layout.pxPerCm;
+    const minArmReach = Math.min(boyHeightPx * 0.324, girlHeightPx * 0.308);
+    const bodyClearance = Math.max(boyHeightPx, girlHeightPx) * 0.30;
+    const spacing = state.holdHands
+      ? Math.min(minArmReach * 1.15, Math.max(layout.coupleSpacing * 1.12, bodyClearance))
+      : Math.max(layout.coupleSpacing * 1.32, Math.max(boyHeightPx, girlHeightPx) * 0.34);
     const leftX = layout.centerX - spacing * 0.5;
     const rightX = layout.centerX + spacing * 0.5;
 
     const boyX = state.swapOrder ? rightX : leftX;
     const girlX = state.swapOrder ? leftX : rightX;
-
-    const boyHeightPx = anim.boyCm * layout.pxPerCm;
-    const girlHeightPx = anim.girlCm * layout.pxPerCm;
 
     // Slight phase offset between boy & girl steps for organic couple rhythm
     const boySkel = CharacterRenderer.buildSkeleton({
@@ -572,17 +575,14 @@
     const boyRim = SceneRenderer.getLampLightFactor(boyX, layout.width, anim.scrollPx) * mood.rimWarmth;
     const girlRim = SceneRenderer.getLampLightFactor(girlX, layout.width, anim.scrollPx) * mood.rimWarmth;
 
-    // 3. Draw back/trailing character first, then leading character in foreground (natural 2.5D depth)
+    // 3. Draw back/trailing character first, then leading character in foreground (clasp layers cleanly between them)
+    const claspLayer = clasp ? { data: clasp, H: Math.min(boyHeightPx, girlHeightPx) } : null;
     if (!state.swapOrder) {
       CharacterRenderer.drawCharacter(ctx, boySkel, boyConfig, boyRim, anim.timeSec);
-      CharacterRenderer.drawCharacter(ctx, girlSkel, girlConfig, girlRim, anim.timeSec);
+      CharacterRenderer.drawCharacter(ctx, girlSkel, girlConfig, girlRim, anim.timeSec, claspLayer);
     } else {
       CharacterRenderer.drawCharacter(ctx, girlSkel, girlConfig, girlRim, anim.timeSec);
-      CharacterRenderer.drawCharacter(ctx, boySkel, boyConfig, boyRim, anim.timeSec);
-    }
-
-    if (clasp) {
-      CharacterRenderer.drawClaspedHands(ctx, clasp, Math.min(boyHeightPx, girlHeightPx));
+      CharacterRenderer.drawCharacter(ctx, boySkel, boyConfig, boyRim, anim.timeSec, claspLayer);
     }
 
     // 4. Translucent streetlamp light cones & floating bokeh / sakura petals in foreground
