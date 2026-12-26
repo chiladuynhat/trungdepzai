@@ -74,7 +74,6 @@
   const musicToggleBtn = document.getElementById("musicToggleBtn");
   const musicIconOff = musicToggleBtn.querySelector(".music-icon-off");
   const musicBars = musicToggleBtn.querySelector(".music-bars");
-  let musicUserMuted = false;
 
   const boyCapToggle = document.getElementById("boyCapToggle");
   const boyBeanieToggle = document.getElementById("boyBeanieToggle");
@@ -124,7 +123,9 @@
 
   function syncMusicUI() {
     const isPlaying = bgmAudio && !bgmAudio.paused;
+    const isWaiting = !isPlaying && !window.__bgmUserMuted && Boolean(window.__bgmNeedsUnlock);
     musicToggleBtn.classList.toggle("active", isPlaying);
+    musicToggleBtn.classList.toggle("waiting", isWaiting);
     musicToggleBtn.setAttribute("aria-pressed", String(isPlaying));
     musicIconOff.classList.toggle("hidden", isPlaying);
     musicBars.classList.toggle("hidden", !isPlaying);
@@ -133,6 +134,7 @@
   function initBackgroundMusic() {
     if (!bgmAudio) return;
     bgmAudio.volume = 0.65;
+    window.__syncMusicUI = syncMusicUI;
 
     bgmAudio.addEventListener("play", syncMusicUI);
     bgmAudio.addEventListener("pause", syncMusicUI);
@@ -140,32 +142,23 @@
 
     musicToggleBtn.addEventListener("click", () => {
       if (bgmAudio.paused) {
-        musicUserMuted = false;
+        window.__bgmUserMuted = false;
+        window.__bgmNeedsUnlock = false;
         bgmAudio.play().catch(() => {});
       } else {
-        musicUserMuted = true;
+        window.__bgmUserMuted = true;
+        window.__bgmNeedsUnlock = false;
         bgmAudio.pause();
       }
+      syncMusicUI();
     });
 
-    const unlockOnFirstGesture = (e) => {
-      if (musicToggleBtn.contains(e.target)) return;
-      if (musicUserMuted || !bgmAudio.paused) {
-        cleanupUnlock();
-        return;
-      }
-      bgmAudio.play().then(cleanupUnlock).catch(() => {});
-    };
-
-    const cleanupUnlock = () => {
-      window.removeEventListener("pointerdown", unlockOnFirstGesture, true);
-      window.removeEventListener("keydown", unlockOnFirstGesture, true);
-    };
-
-    bgmAudio.play().catch(() => {
-      window.addEventListener("pointerdown", unlockOnFirstGesture, true);
-      window.addEventListener("keydown", unlockOnFirstGesture, true);
-    });
+    if (bgmAudio.paused && !window.__bgmUserMuted && !window.__bgmNeedsUnlock) {
+      bgmAudio.play().catch(() => {
+        window.__bgmNeedsUnlock = true;
+        syncMusicUI();
+      });
+    }
 
     syncMusicUI();
   }

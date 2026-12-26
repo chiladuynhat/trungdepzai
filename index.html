@@ -4,12 +4,54 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>chom</title>
+  <link rel="preload" href="audio/bgm.mp3" as="audio" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <audio id="bgmAudio" src="audio/bgm.mp3" autoplay loop preload="auto" playsinline></audio>
+  <script>
+    (function () {
+      var a = document.getElementById("bgmAudio");
+      if (!a) return;
+      a.volume = 0.65;
+      window.__bgmNeedsUnlock = false;
+      window.__bgmUserMuted = false;
+
+      function clearUnlock() {
+        window.__bgmNeedsUnlock = false;
+        window.removeEventListener("pointerdown", unlock, true);
+        window.removeEventListener("touchstart", unlock, true);
+        window.removeEventListener("click", unlock, true);
+        window.removeEventListener("keydown", unlock, true);
+      }
+
+      function unlock(e) {
+        var btn = document.getElementById("musicToggleBtn");
+        if (btn && btn.contains(e.target)) return;
+        if (window.__bgmUserMuted || !a.paused) {
+          clearUnlock();
+          return;
+        }
+        var p = a.play();
+        if (p && p.then) p.then(clearUnlock).catch(function () {});
+      }
+
+      var p = a.play();
+      if (p && p.catch) {
+        p.catch(function () {
+          window.__bgmNeedsUnlock = true;
+          if (window.__syncMusicUI) window.__syncMusicUI();
+          window.addEventListener("pointerdown", unlock, { capture: true, passive: true });
+          window.addEventListener("touchstart", unlock, { capture: true, passive: true });
+          window.addEventListener("click", unlock, { capture: true, passive: true });
+          window.addEventListener("keydown", unlock, true);
+        });
+      }
+    })();
+  </script>
   <main class="app-shell">
     <!-- Interactive 2D Stage -->
     <section class="stage-card" aria-label="Mô phỏng chiều cao cặp đôi dạo phố">
@@ -173,8 +215,6 @@
       </div>
     </section>
   </main>
-
-  <audio id="bgmAudio" src="audio/bgm.mp3" loop preload="auto"></audio>
 
   <script defer src="js/presets.js"></script>
   <script defer src="js/sceneRenderer.js"></script>
