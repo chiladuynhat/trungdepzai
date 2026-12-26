@@ -504,7 +504,7 @@
     const boyReach = boyHeightPx * 0.324;
     const girlReach = girlHeightPx * 0.308;
     const spacing = state.holdHands
-      ? (boyReach + girlReach) * 0.54
+      ? (boyReach + girlReach) * 0.40
       : Math.max(layout.coupleSpacing * 1.15, (boyReach + girlReach) * 0.62);
     const leftX = layout.centerX - spacing * 0.5;
     const rightX = layout.centerX + spacing * 0.5;
