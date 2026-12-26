@@ -74,11 +74,24 @@ body {
 .stage-overlay-top {
   position: absolute;
   top: 14px;
+  left: 14px;
   right: 14px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   z-index: 4;
+  pointer-events: none;
+}
+
+.stage-overlay-top button {
+  pointer-events: auto;
+}
+
+.stage-overlay-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .circle-icon-btn {
@@ -138,8 +151,8 @@ body {
 }
 
 .music-btn.active {
-  background: rgba(132, 186, 246, 0.18);
-  border-color: rgba(132, 186, 246, 0.48);
+  background: rgba(132, 186, 246, 0.2);
+  border-color: rgba(132, 186, 246, 0.5);
   color: #e4f1ff;
 }
 
@@ -557,9 +570,42 @@ body {
   }
 
   .stage-card {
-    aspect-ratio: 16 / 11.4;
-    min-height: 270px;
+    aspect-ratio: 16 / 12.2;
+    min-height: 300px;
     border-radius: 18px;
+  }
+
+  .stage-overlay-top {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .stage-overlay-right {
+    gap: 6px;
+  }
+
+  .icon-pill-btn {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+
+  .icon-pill-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .circle-icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .circle-icon-btn svg {
+    width: 14px;
+    height: 14px;
   }
 
   .controls-card,

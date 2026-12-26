@@ -62,8 +62,9 @@ window.CoupleWalk.SceneRenderer = (function () {
   }));
 
   function getLayout(width, height) {
-    const groundY = Math.round(height * 0.835);
-    const topRulerY = Math.round(height * 0.165);
+    const isCompact = width < 500;
+    const groundY = Math.round(height * (isCompact ? 0.86 : 0.835));
+    const topRulerY = Math.round(height * (isCompact ? 0.26 : 0.165));
     const pxPerCm = (groundY - topRulerY) / 200;
     const rulerX = 24;
     const centerX = Math.round(width * 0.5);
@@ -72,6 +73,7 @@ window.CoupleWalk.SceneRenderer = (function () {
     return {
       width,
       height,
+      isCompact,
       groundY,
       topRulerY,
       pxPerCm,
@@ -610,35 +612,46 @@ window.CoupleWalk.SceneRenderer = (function () {
 
   // Draw clean floating character Name + Height pills above each character (no cm ruler axis!)
   function drawRulerAndGuides(ctx, layout, coupleMeta) {
-    const { width } = layout;
+    const { width, isCompact } = layout;
 
     ctx.save();
 
     const items = [coupleMeta.boy, coupleMeta.girl];
+    const fontStr = isCompact
+      ? '600 11px "Be Vietnam Pro", sans-serif'
+      : '600 12.5px "Be Vietnam Pro", sans-serif';
+    const ph = isCompact ? 22 : 26;
+    const padX = isCompact ? 18 : 24;
+    const minY = isCompact ? 48 : 12;
 
     // Floating Name + Height pills above each character, nudged slightly outward so they never cover faces/caps
     const pills = items.map((item, idx) => {
       const label = `${item.name} · ${item.cm} cm`;
-      ctx.font = '600 12.5px "Be Vietnam Pro", sans-serif';
+      ctx.font = fontStr;
       const tw = ctx.measureText(label).width;
-      const pw = tw + 24;
-      const ph = 26;
+      const pw = tw + padX;
       const other = items[1 - idx];
-      const nudge = item.headX < other.headX ? -18 : 22;
-      const px = Math.max(14, Math.min(width - pw - 14, item.headX - pw / 2 + nudge));
-      const py = Math.max(12, item.headTopY - ph - 14);
+      const nudge = item.headX < other.headX ? (isCompact ? -14 : -18) : (isCompact ? 16 : 22);
+      const px = Math.max(10, Math.min(width - pw - 10, item.headX - pw / 2 + nudge));
+      const py = Math.max(minY, item.headTopY - ph - (isCompact ? 10 : 14));
       return { item, label, px, py, pw, ph };
     });
 
     // Simple vertical collision resolution if both heights & X positions are close
     const [p0, p1] = pills;
-    const horizOverlap = !(p0.px + p0.pw + 8 < p1.px || p1.px + p1.pw + 8 < p0.px);
-    const vertOverlap = Math.abs(p0.py - p1.py) < p0.ph + 6;
+    const horizOverlap = !(p0.px + p0.pw + 6 < p1.px || p1.px + p1.pw + 6 < p0.px);
+    const vertOverlap = Math.abs(p0.py - p1.py) < p0.ph + 5;
     if (horizOverlap && vertOverlap) {
       if (p0.item.cm >= p1.item.cm) {
-        p0.py = Math.max(10, p1.py - p0.ph - 7);
+        p0.py = Math.max(minY, p1.py - p0.ph - 5);
+        if (Math.abs(p0.py - p1.py) < p0.ph + 4) {
+          p1.py = p0.py + p0.ph + 5;
+        }
       } else {
-        p1.py = Math.max(10, p0.py - p1.ph - 7);
+        p1.py = Math.max(minY, p0.py - p1.ph - 5);
+        if (Math.abs(p1.py - p0.py) < p1.ph + 4) {
+          p0.py = p1.py + p1.ph + 5;
+        }
       }
     }
 
@@ -648,11 +661,11 @@ window.CoupleWalk.SceneRenderer = (function () {
       ctx.fillStyle = "rgba(24, 27, 37, 0.78)";
       ctx.strokeStyle = p.item.pillBorder;
       ctx.lineWidth = 1;
-      drawRoundedRect(ctx, p.px, p.py, p.pw, p.ph, 13);
+      drawRoundedRect(ctx, p.px, p.py, p.pw, p.ph, p.ph / 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.font = '600 12.5px "Be Vietnam Pro", sans-serif';
+      ctx.font = fontStr;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#f4f6fb";
