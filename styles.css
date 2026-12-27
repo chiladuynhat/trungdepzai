@@ -490,13 +490,14 @@ body {
 /* Responsive */
 @media (max-width: 560px) {
   body {
-    padding: 12px 10px 28px;
+    padding: 8px 6px 24px;
   }
 
   .stage-card {
-    aspect-ratio: 16 / 12.2;
-    min-height: 300px;
-    border-radius: 18px;
+    aspect-ratio: 4 / 3.6;
+    min-height: 330px;
+    max-height: 54vh;
+    border-radius: 16px;
   }
 
   .stage-overlay-top {

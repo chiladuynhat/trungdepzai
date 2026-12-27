@@ -415,8 +415,8 @@
     if (anim.walkBlend > 0.002) {
       const angularSpeed = 4.35 * state.speed * anim.walkBlend;
       anim.walkPhase += angularSpeed * dt;
-      // Exact ground-speed sync: matches planted foot backward speed for zero foot-skating!
-      const avgPxPerCm = (viewHeight * 0.67) / 200;
+      // Exact ground-speed sync: matches planted foot backward speed on both desktop & mobile!
+      const avgPxPerCm = SceneRenderer.getLayout(viewWidth, viewHeight).pxPerCm;
       const avgH = ((anim.boyCm + anim.girlCm) * 0.5) * avgPxPerCm;
       const stridePx = avgH * 0.25 * anim.walkBlend;
       const stanceSec = (0.55 * Math.PI * 2) / Math.max(0.01, angularSpeed);
@@ -508,8 +508,8 @@
       }
     };
 
-    const boyRim = SceneRenderer.getLampLightFactor(boyX, layout.width, anim.scrollPx) * mood.rimWarmth;
-    const girlRim = SceneRenderer.getLampLightFactor(girlX, layout.width, anim.scrollPx) * mood.rimWarmth;
+    const boyRim = SceneRenderer.getLampLightFactor(boyX, layout.width, anim.scrollPx, layout.sceneScale) * mood.rimWarmth;
+    const girlRim = SceneRenderer.getLampLightFactor(girlX, layout.width, anim.scrollPx, layout.sceneScale) * mood.rimWarmth;
 
     // 3. Draw back/trailing character first, then leading character in foreground (clasp layers cleanly between them)
     const claspLayer = clasp ? { data: clasp, H: Math.min(boyHeightPx, girlHeightPx) } : null;

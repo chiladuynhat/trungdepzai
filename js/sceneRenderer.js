@@ -62,18 +62,20 @@ window.CoupleWalk.SceneRenderer = (function () {
   }));
 
   function getLayout(width, height) {
-    const isCompact = width < 500;
-    const groundY = Math.round(height * (isCompact ? 0.86 : 0.835));
-    const topRulerY = Math.round(height * (isCompact ? 0.26 : 0.165));
+    const isCompact = width < 520;
+    const sceneScale = isCompact ? Math.max(0.58, Math.min(0.84, width / 560)) : 1.0;
+    const groundY = Math.round(height * (isCompact ? 0.855 : 0.835));
+    const topRulerY = Math.round(height * (isCompact ? 0.35 : 0.165));
     const pxPerCm = (groundY - topRulerY) / 200;
     const rulerX = 24;
     const centerX = Math.round(width * 0.5);
-    const coupleSpacing = Math.max(46, Math.min(76, width * 0.095));
+    const coupleSpacing = Math.max(34, Math.min(76, pxPerCm * 38));
 
     return {
       width,
       height,
       isCompact,
+      sceneScale,
       groundY,
       topRulerY,
       pxPerCm,
@@ -86,21 +88,23 @@ window.CoupleWalk.SceneRenderer = (function () {
     };
   }
 
-  function getLampPositions(width, scrollPx) {
-    const offset = ((scrollPx % LAMP_SPACING) + LAMP_SPACING) % LAMP_SPACING;
+  function getLampPositions(width, scrollPx, sceneScale) {
+    const spacing = Math.round(LAMP_SPACING * (sceneScale || 1));
+    const offset = ((scrollPx % spacing) + spacing) % spacing;
     const positions = [];
-    for (let x = -LAMP_SPACING + (LAMP_SPACING - offset); x <= width + LAMP_SPACING; x += LAMP_SPACING) {
+    for (let x = -spacing + (spacing - offset); x <= width + spacing; x += spacing) {
       positions.push(x);
     }
     return positions;
   }
 
-  function getLampLightFactor(targetX, width, scrollPx) {
-    const lamps = getLampPositions(width, scrollPx);
+  function getLampLightFactor(targetX, width, scrollPx, sceneScale) {
+    const s = sceneScale || 1;
+    const lamps = getLampPositions(width, scrollPx, s);
     let maxGlow = 0;
     for (let i = 0; i < lamps.length; i++) {
       const dist = Math.abs(targetX - lamps[i]);
-      const glow = Math.max(0, 1 - dist / 155);
+      const glow = Math.max(0, 1 - dist / (155 * s));
       if (glow > maxGlow) maxGlow = glow;
     }
     return maxGlow * maxGlow;
@@ -241,25 +245,26 @@ window.CoupleWalk.SceneRenderer = (function () {
     }
 
     // 2. Soft rolling distant hills / foliage mounds
-    drawHillLayer(ctx, width, groundY, scrollPx * 0.12, 240, isPark ? 74 : 62, mood.hillBack);
-    drawHillLayer(ctx, width, groundY, scrollPx * 0.22 + 90, 190, isPark ? 54 : 46, mood.hillFront);
+    const s = layout.sceneScale || 1;
+    drawHillLayer(ctx, width, groundY, scrollPx * 0.12, 240 * s, (isPark ? 74 : 62) * s, mood.hillBack);
+    drawHillLayer(ctx, width, groundY, scrollPx * 0.22 + 90 * s, 190 * s, (isPark ? 54 : 46) * s, mood.hillFront);
 
     // 3. Landscape: Park Trees & Benches OR City Buildings
-    const lamps = getLampPositions(width, scrollPx);
-    const lampTopY = Math.round(layout.cmToY(164));
+    const lamps = getLampPositions(width, scrollPx, s);
+    const lampTopY = Math.round(layout.cmToY(172));
 
     if (isPark) {
-      drawParkTreesLayer(ctx, width, groundY, scrollPx * 0.24, FAR_TREES, FAR_TREE_SPAN, mood.treeFar, mood.trunkColor, 0.85);
-      drawParkTreesLayer(ctx, width, groundY, scrollPx * 0.44, NEAR_TREES, NEAR_TREE_SPAN, mood.treeNear, mood.trunkColor, 1.0);
-      drawParkBenches(ctx, width, groundY, scrollPx * 0.72, mood);
+      drawParkTreesLayer(ctx, width, groundY, scrollPx * 0.24, FAR_TREES, FAR_TREE_SPAN, mood.treeFar, mood.trunkColor, 0.85 * s, s);
+      drawParkTreesLayer(ctx, width, groundY, scrollPx * 0.44, NEAR_TREES, NEAR_TREE_SPAN, mood.treeNear, mood.trunkColor, 1.0 * s, s);
+      drawParkBenches(ctx, width, groundY, scrollPx * 0.72, mood, s);
       for (let i = 0; i < lamps.length; i++) {
-        drawParkLampStructure(ctx, lamps[i], lampTopY, groundY, mood);
+        drawParkLampStructure(ctx, lamps[i], lampTopY, groundY, mood, s);
       }
     } else {
-      drawBuildingLayer(ctx, width, groundY, scrollPx * 0.28, FAR_BUILDINGS, FAR_SPAN, mood.buildingFar, mood.windowColor, 0.78);
-      drawBuildingLayer(ctx, width, groundY, scrollPx * 0.48, NEAR_BUILDINGS, NEAR_SPAN, mood.buildingNear, mood.windowColor, 0.92);
+      drawBuildingLayer(ctx, width, groundY, scrollPx * 0.28, FAR_BUILDINGS, FAR_SPAN, mood.buildingFar, mood.windowColor, 0.78 * s, s);
+      drawBuildingLayer(ctx, width, groundY, scrollPx * 0.48, NEAR_BUILDINGS, NEAR_SPAN, mood.buildingNear, mood.windowColor, 0.92 * s, s);
       for (let i = 0; i < lamps.length; i++) {
-        drawLampStructure(ctx, lamps[i], lampTopY, groundY, mood);
+        drawLampStructure(ctx, lamps[i], lampTopY, groundY, mood, s);
       }
     }
 
@@ -353,12 +358,14 @@ window.CoupleWalk.SceneRenderer = (function () {
     ctx.fill();
   }
 
-  function drawParkTreesLayer(ctx, width, groundY, offsetPx, trees, span, foliageColor, trunkColor, scale) {
-    const off = ((offsetPx % span) + span) % span;
-    for (let base = -off - span; base < width + span; base += span) {
+  function drawParkTreesLayer(ctx, width, groundY, offsetPx, trees, span, foliageColor, trunkColor, scale, spanScale) {
+    const sX = spanScale || 1;
+    const scaledSpan = span * sX;
+    const off = ((offsetPx % scaledSpan) + scaledSpan) % scaledSpan;
+    for (let base = -off - scaledSpan; base < width + scaledSpan; base += scaledSpan) {
       for (let i = 0; i < trees.length; i++) {
         const t = trees[i];
-        const tx = base + t.x;
+        const tx = base + t.x * sX;
         const r = t.r * scale;
         if (tx + r * 1.6 < -10 || tx - r * 1.6 > width + 10) continue;
         const th = t.h * scale;
@@ -387,58 +394,53 @@ window.CoupleWalk.SceneRenderer = (function () {
     }
   }
 
-  function drawParkBenches(ctx, width, groundY, offsetPx, mood) {
-    const off = ((offsetPx % BENCH_SPAN) + BENCH_SPAN) % BENCH_SPAN;
+  function drawParkBenches(ctx, width, groundY, offsetPx, mood, sceneScale) {
+    const s = sceneScale || 1;
+    const scaledSpan = BENCH_SPAN * s;
+    const off = ((offsetPx % scaledSpan) + scaledSpan) % scaledSpan;
     const benchY = groundY - 4;
-    for (let x = -off - BENCH_SPAN + 150; x < width + BENCH_SPAN; x += BENCH_SPAN) {
-      if (x + 65 < 0 || x - 65 > width) continue;
-      // Legs
+    for (let x = -off - scaledSpan + 150 * s; x < width + scaledSpan; x += scaledSpan) {
+      if (x + 65 * s < 0 || x - 65 * s > width) continue;
       ctx.fillStyle = mood.benchLeg;
-      ctx.fillRect(x - 24, benchY - 14, 3.5, 14);
-      ctx.fillRect(x + 20, benchY - 14, 3.5, 14);
-      // Wooden backrest slats
+      ctx.fillRect(x - 24 * s, benchY - 14 * s, 3.5 * s, 14 * s);
+      ctx.fillRect(x + 20 * s, benchY - 14 * s, 3.5 * s, 14 * s);
       ctx.fillStyle = mood.benchColor;
-      drawRoundedRect(ctx, x - 30, benchY - 26, 60, 4.5, 1.5);
+      drawRoundedRect(ctx, x - 30 * s, benchY - 26 * s, 60 * s, 4.5 * s, 1.5);
       ctx.fill();
-      drawRoundedRect(ctx, x - 30, benchY - 20, 60, 4.5, 1.5);
+      drawRoundedRect(ctx, x - 30 * s, benchY - 20 * s, 60 * s, 4.5 * s, 1.5);
       ctx.fill();
-      // Seat slat
-      drawRoundedRect(ctx, x - 32, benchY - 13, 64, 4.5, 1.5);
+      drawRoundedRect(ctx, x - 32 * s, benchY - 13 * s, 64 * s, 4.5 * s, 1.5);
       ctx.fill();
     }
   }
 
-  function drawParkLampStructure(ctx, x, topY, groundY, mood) {
-    // Classic vintage park lamp post with gentle ornamental globe lantern
+  function drawParkLampStructure(ctx, x, topY, groundY, mood, sceneScale) {
+    const s = sceneScale || 1;
     ctx.fillStyle = mood.lampPole;
     ctx.beginPath();
-    ctx.moveTo(x - 4, groundY);
-    ctx.lineTo(x - 2, topY + 12);
-    ctx.lineTo(x + 2, topY + 12);
-    ctx.lineTo(x + 4, groundY);
+    ctx.moveTo(x - 4 * s, groundY);
+    ctx.lineTo(x - 2 * s, topY + 12 * s);
+    ctx.lineTo(x + 2 * s, topY + 12 * s);
+    ctx.lineTo(x + 4 * s, groundY);
     ctx.closePath();
     ctx.fill();
 
-    // Ornamental base pedestal
-    drawRoundedRect(ctx, x - 7, groundY - 14, 14, 14, 3);
+    drawRoundedRect(ctx, x - 7 * s, groundY - 14 * s, 14 * s, 14 * s, 3);
     ctx.fill();
 
-    // Vintage lantern collar & cap
     ctx.fillStyle = mood.lampPole;
-    drawRoundedRect(ctx, x - 8, topY + 11, 16, 4, 2);
+    drawRoundedRect(ctx, x - 8 * s, topY + 11 * s, 16 * s, 4 * s, 2);
     ctx.fill();
 
-    // Warm glowing glass globe
     ctx.fillStyle = mood.lampHead;
     ctx.beginPath();
-    ctx.arc(x, topY + 4, 9.5, 0, Math.PI * 2);
+    ctx.arc(x, topY + 4 * s, 9.5 * s, 0, Math.PI * 2);
     ctx.fill();
 
-    // Pointed vintage lantern roof cap
     ctx.fillStyle = mood.lampPole;
     ctx.beginPath();
-    ctx.moveTo(x - 12, topY - 2);
-    ctx.quadraticCurveTo(x, topY - 13, x + 12, topY - 2);
+    ctx.moveTo(x - 12 * s, topY - 2 * s);
+    ctx.quadraticCurveTo(x, topY - 13 * s, x + 12 * s, topY - 2 * s);
     ctx.closePath();
     ctx.fill();
   }
@@ -456,32 +458,35 @@ window.CoupleWalk.SceneRenderer = (function () {
     ctx.fill();
   }
 
-  function drawBuildingLayer(ctx, width, groundY, offsetPx, list, span, bodyColor, winColor, scaleY) {
-    const off = ((offsetPx % span) + span) % span;
-    const startLoop = -off - span;
-    for (let base = startLoop; base < width + span; base += span) {
+  function drawBuildingLayer(ctx, width, groundY, offsetPx, list, span, bodyColor, winColor, scaleY, scaleX) {
+    const sX = scaleX || 1;
+    const scaledSpan = span * sX;
+    const off = ((offsetPx % scaledSpan) + scaledSpan) % scaledSpan;
+    const startLoop = -off - scaledSpan;
+    for (let base = startLoop; base < width + scaledSpan; base += scaledSpan) {
       for (let i = 0; i < list.length; i++) {
         const b = list[i];
-        const bx = base + b.x;
-        if (bx + b.w < -10 || bx > width + 10) continue;
+        const bw = b.w * sX;
+        const bx = base + b.x * sX;
+        if (bx + bw < -10 || bx > width + 10) continue;
         const bh = Math.round(b.h * scaleY);
         const by = groundY - bh;
 
         ctx.fillStyle = bodyColor;
-        drawRoundedRect(ctx, bx, by, b.w, bh + 4, 4);
+        drawRoundedRect(ctx, bx, by, bw, bh + 4, 4 * sX);
         ctx.fill();
 
         // Subtle roof ledge
         ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
-        ctx.fillRect(bx + 2, by, b.w - 4, 2);
+        ctx.fillRect(bx + 2, by, bw - 4, 2);
 
         // Warm glowing windows
         ctx.fillStyle = winColor;
         for (let j = 0; j < b.windows.length; j++) {
           const [wx, wy] = b.windows[j];
           const winY = by + wy * scaleY;
-          if (winY + 12 < groundY - 6) {
-            drawRoundedRect(ctx, bx + wx, winY, 13, 11, 2.5);
+          if (winY + 12 * scaleY < groundY - 6) {
+            drawRoundedRect(ctx, bx + wx * sX, winY, 13 * sX, 11 * scaleY, 2);
             ctx.fill();
           }
         }
@@ -489,43 +494,41 @@ window.CoupleWalk.SceneRenderer = (function () {
     }
   }
 
-  function drawLampStructure(ctx, x, topY, groundY, mood) {
-    // Tapered sleek streetlamp pole
+  function drawLampStructure(ctx, x, topY, groundY, mood, sceneScale) {
+    const s = sceneScale || 1;
     ctx.fillStyle = mood.lampPole;
     ctx.beginPath();
-    ctx.moveTo(x - 3.5, groundY);
-    ctx.lineTo(x - 1.8, topY + 6);
-    ctx.lineTo(x + 1.8, topY + 6);
-    ctx.lineTo(x + 3.5, groundY);
+    ctx.moveTo(x - 3.5 * s, groundY);
+    ctx.lineTo(x - 1.8 * s, topY + 6 * s);
+    ctx.lineTo(x + 1.8 * s, topY + 6 * s);
+    ctx.lineTo(x + 3.5 * s, groundY);
     ctx.closePath();
     ctx.fill();
 
-    // Base plinth
-    drawRoundedRect(ctx, x - 6, groundY - 12, 12, 12, 3);
+    drawRoundedRect(ctx, x - 6 * s, groundY - 12 * s, 12 * s, 12 * s, 3);
     ctx.fill();
 
-    // Modern trapezoid lamp shade
     ctx.fillStyle = "#221c2c";
     ctx.beginPath();
-    ctx.moveTo(x - 11, topY + 2);
-    ctx.lineTo(x + 11, topY + 2);
-    ctx.lineTo(x + 16, topY + 10);
-    ctx.lineTo(x - 16, topY + 10);
+    ctx.moveTo(x - 11 * s, topY + 2 * s);
+    ctx.lineTo(x + 11 * s, topY + 2 * s);
+    ctx.lineTo(x + 16 * s, topY + 10 * s);
+    ctx.lineTo(x - 16 * s, topY + 10 * s);
     ctx.closePath();
     ctx.fill();
 
-    // Glowing warm bulb bar
     ctx.fillStyle = mood.lampHead;
     ctx.beginPath();
-    ctx.ellipse(x, topY + 10, 10, 3.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, topY + 10 * s, 10 * s, 3.5 * s, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // Drawn AFTER characters for atmospheric depth (soft translucent volumetric cones + floating bokeh/petals)
   function drawForegroundAtmosphere(ctx, layout, mood, scrollPx, timeSec) {
     const { width, groundY } = layout;
-    const lamps = getLampPositions(width, scrollPx);
-    const lampTopY = Math.round(layout.cmToY(164));
+    const s = layout.sceneScale || 1;
+    const lamps = getLampPositions(width, scrollPx, s);
+    const lampTopY = Math.round(layout.cmToY(172));
     const [lr, lg, lb] = mood.lampGlow;
 
     ctx.save();
@@ -533,7 +536,7 @@ window.CoupleWalk.SceneRenderer = (function () {
 
     for (let i = 0; i < lamps.length; i++) {
       const lx = lamps[i];
-      const coneTopY = lampTopY + 10;
+      const coneTopY = lampTopY + 10 * s;
 
       // Volumetric light cone
       const coneGrad = ctx.createLinearGradient(lx, coneTopY, lx, groundY + 6);
@@ -543,20 +546,20 @@ window.CoupleWalk.SceneRenderer = (function () {
 
       ctx.fillStyle = coneGrad;
       ctx.beginPath();
-      ctx.moveTo(lx - 11, coneTopY);
-      ctx.lineTo(lx + 11, coneTopY);
-      ctx.lineTo(lx + 104, groundY + 6);
-      ctx.lineTo(lx - 104, groundY + 6);
+      ctx.moveTo(lx - 11 * s, coneTopY);
+      ctx.lineTo(lx + 11 * s, coneTopY);
+      ctx.lineTo(lx + 98 * s, groundY + 6);
+      ctx.lineTo(lx - 98 * s, groundY + 6);
       ctx.closePath();
       ctx.fill();
 
       // Halo bloom right around the lamp head
-      const halo = ctx.createRadialGradient(lx, coneTopY + 2, 2, lx, coneTopY + 2, 42);
+      const halo = ctx.createRadialGradient(lx, coneTopY + 2, 2, lx, coneTopY + 2, 42 * s);
       halo.addColorStop(0, `rgba(${lr}, ${lg}, ${lb}, 0.45)`);
       halo.addColorStop(1, `rgba(${lr}, ${lg}, ${lb}, 0)`);
       ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(lx, coneTopY + 2, 42, 0, Math.PI * 2);
+      ctx.arc(lx, coneTopY + 2, 42 * s, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -590,7 +593,7 @@ window.CoupleWalk.SceneRenderer = (function () {
         ctx.fill();
         ctx.restore();
       } else {
-        const lampBoost = getLampLightFactor(px, width, scrollPx);
+        const lampBoost = getLampLightFactor(px, width, scrollPx, layout.sceneScale);
         const alpha = 0.08 + lampBoost * 0.36;
         ctx.fillStyle = `rgba(${lr}, ${lg}, ${lb}, ${alpha.toFixed(3)})`;
         ctx.beginPath();
